@@ -1,0 +1,187 @@
+---
+import SectionCard from "@components/ui/SectionCard.astro";
+import StatusPill, { type PillTone } from "@components/ui/StatusPill.astro";
+import SubCard from "@components/ui/SubCard.astro";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { Icon } from "astro-icon/components";
+import {
+	extraProjects,
+	loadSuiteProjects,
+	type SuiteProject,
+} from "../data/projects";
+
+const { items: suiteItems, syncedFromCloud } = await loadSuiteProjects();
+
+const grouped = new Map<string, SuiteProject[]>();
+for (const item of suiteItems) {
+	const list = grouped.get(item.categoryZh) ?? [];
+	list.push(item);
+	grouped.set(item.categoryZh, list);
+}
+
+const categoryToneMap: Record<string, PillTone> = {
+	陪伴: "sakura",
+	游戏: "sky",
+	通讯: "mint",
+	工具: "amber",
+	模型: "primary",
+};
+---
+
+<MainGridLayout title="作品" description="云纪的 Cortico 扩展家族与开源小工具">
+	<div class="flex flex-col gap-4 w-full">
+		<SectionCard
+			title="开源作品与扩展家族"
+			headingLevel="h1"
+			badge={`${suiteItems.length + extraProjects.length} 项`}
+		>
+			<div slot="actions" class="flex items-center gap-2">
+				<a
+					href="https://readme.sqnori.com/suite"
+					target="_blank"
+					rel="noopener noreferrer"
+					class="btn-regular rounded-lg px-3.5 py-2 text-xs font-medium flex items-center gap-1.5 active:scale-95"
+				>
+					<Icon name="fa6-solid:cubes" class="text-xs" />
+					<span>独立传送门</span>
+				</a>
+				<a
+					href="https://github.com/Unnori"
+					target="_blank"
+					rel="noopener noreferrer"
+					class="btn-regular rounded-lg px-3.5 py-2 text-xs font-medium flex items-center gap-1.5 active:scale-95"
+				>
+					<Icon name="fa6-brands:github" class="text-sm" />
+					<span>GitHub</span>
+				</a>
+			</div>
+
+			<p class="text-sm text-50 leading-relaxed -mt-1">
+				主要是给 Cortico / Coopanion 桌宠生态搓的 World 与 Provider 扩展，目录构建时自动同步自{" "}
+				<a
+					href="https://readme.sqnori.com/suite"
+					target="_blank"
+					rel="noopener noreferrer"
+					class="link text-[var(--primary)] font-medium"
+				>
+					readme.sqnori.com/suite
+				</a>
+				{syncedFromCloud ? "（已实时同步云端目录）" : "（离线快照）"}。
+			</p>
+		</SectionCard>
+
+		{
+			Array.from(grouped.entries()).map(([category, list]) => {
+				const pillTone = categoryToneMap[category] ?? "primary";
+				return (
+					<SectionCard title={category} badge={`${list.length}`}>
+						<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+							{list.map((item) => (
+								<SubCard class="flex flex-col justify-between gap-3 hover:border-[var(--primary)]">
+									<div>
+										<div class="flex items-center justify-between gap-2">
+											<a
+												href={item.github}
+												target="_blank"
+												rel="noopener noreferrer"
+												class="font-bold text-base text-90 hover:text-[var(--primary)] transition truncate"
+											>
+												{item.nameZh}
+											</a>
+											{item.latestVersion && (
+												<StatusPill tone={pillTone} mono>
+													v{item.latestVersion}
+												</StatusPill>
+											)}
+										</div>
+										<div class="text-[0.75rem] font-mono text-30 truncate mt-0.5">
+											{item.package}
+										</div>
+										<p class="text-sm text-75 mt-2 leading-relaxed">
+											{item.descZh}
+										</p>
+									</div>
+
+									<div class="flex items-center gap-2 pt-1">
+										<a
+											href={item.github}
+											target="_blank"
+											rel="noopener noreferrer"
+											class="btn-plain rounded-lg px-2.5 py-1 text-xs font-medium flex items-center gap-1.5"
+										>
+											<Icon name="fa6-brands:github" class="text-xs" />
+											<span>GitHub</span>
+										</a>
+										{item.npm && (
+											<a
+												href={item.npm}
+												target="_blank"
+												rel="noopener noreferrer"
+												class="btn-plain rounded-lg px-2.5 py-1 text-xs font-medium flex items-center gap-1.5"
+											>
+												<Icon name="fa6-brands:npm" class="text-sm" />
+												<span>npm</span>
+											</a>
+										)}
+									</div>
+								</SubCard>
+							))}
+						</div>
+					</SectionCard>
+				);
+			})
+		}
+
+		<SectionCard title="配套 Mod 与服务端" badge={`${extraProjects.length}`}>
+			<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+				{
+					extraProjects.map((proj) => (
+						<SubCard class="flex flex-col justify-between gap-3 hover:border-[var(--primary)]">
+							<div>
+								<div class="flex items-center justify-between gap-2">
+									<a
+										href={proj.github}
+										target="_blank"
+										rel="noopener noreferrer"
+										class="font-bold text-base text-90 hover:text-[var(--primary)] transition truncate"
+									>
+										{proj.name}
+									</a>
+									<StatusPill tone="muted">{proj.tag}</StatusPill>
+								</div>
+								<p class="text-sm text-75 mt-2 leading-relaxed">
+									{proj.description}
+								</p>
+							</div>
+							<div class="flex items-center gap-2 pt-1">
+								<a
+									href={proj.github}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="btn-plain rounded-lg px-2.5 py-1 text-xs font-medium flex items-center gap-1.5"
+								>
+									<Icon name="fa6-brands:github" class="text-xs" />
+									<span>GitHub</span>
+								</a>
+								{proj.homepage && (
+									<a
+										href={proj.homepage}
+										target="_blank"
+										rel="noopener noreferrer"
+										class="btn-plain rounded-lg px-2.5 py-1 text-xs font-medium flex items-center gap-1.5"
+									>
+										<Icon
+											name="fa6-solid:arrow-up-right-from-square"
+											class="text-[0.7rem]"
+										/>
+										<span>在线站点</span>
+									</a>
+								)}
+							</div>
+						</SubCard>
+					))
+				}
+			</div>
+		</SectionCard>
+	</div>
+</MainGridLayout>

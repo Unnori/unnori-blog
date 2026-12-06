@@ -1,0 +1,28 @@
+---
+import StatusPill from "./StatusPill.astro";
+
+interface Props {
+	title: string;
+	badge?: string;
+	class?: string;
+	style?: string;
+}
+
+const { title, badge, class: className = "", style } = Astro.props;
+---
+
+<div class:list={["card-base pb-4", className]} style={style}>
+	<div class="flex items-center justify-between gap-2 px-4 mt-4 mb-2.5">
+		<div
+			class="font-bold transition text-lg text-neutral-900 dark:text-neutral-100 relative pl-4
+			before:w-1 before:h-4 before:rounded-md before:bg-[var(--primary)]
+			before:absolute before:left-0 before:top-[5.5px]"
+		>
+			{title}
+		</div>
+		{badge && <StatusPill size="xs">{badge}</StatusPill>}
+	</div>
+	<div class="px-4">
+		<slot />
+	</div>
+</div>

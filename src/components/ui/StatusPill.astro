@@ -1,0 +1,41 @@
+---
+export type PillTone = "primary" | "sakura" | "sky" | "mint" | "amber" | "muted";
+
+interface Props {
+	tone?: PillTone;
+	mono?: boolean;
+	size?: "xs" | "sm";
+	class?: string;
+}
+
+const {
+	tone = "primary",
+	mono = false,
+	size = "xs",
+	class: className = "",
+} = Astro.props;
+
+const toneClasses: Record<PillTone, string> = {
+	primary: "bg-[var(--btn-regular-bg)] text-[var(--btn-content)]",
+	sakura: "bg-[var(--pill-sakura-bg)] text-[var(--pill-sakura-text)]",
+	sky: "bg-[var(--pill-sky-bg)] text-[var(--pill-sky-text)]",
+	mint: "bg-[var(--pill-mint-bg)] text-[var(--pill-mint-text)]",
+	amber: "bg-[var(--pill-amber-bg)] text-[var(--pill-amber-text)]",
+	muted: "bg-[var(--pill-muted-bg)] text-[var(--pill-muted-text)]",
+};
+
+const sizeClass =
+	size === "sm" ? "text-xs px-2.5 py-1" : "text-[0.72rem] px-2 py-0.5";
+---
+
+<span
+	class:list={[
+		"inline-flex items-center gap-1 rounded-[var(--radius-small)] font-medium leading-tight shrink-0 transition-colors",
+		toneClasses[tone],
+		sizeClass,
+		mono && "font-mono",
+		className,
+	]}
+>
+	<slot />
+</span>

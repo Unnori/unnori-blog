@@ -1,0 +1,88 @@
+---
+import StatusPill from "./StatusPill.astro";
+
+interface Props {
+	title?: string;
+	subtitle?: string;
+	badge?: string;
+	headingLevel?: "h1" | "h2" | "h3";
+	accent?: boolean;
+	compact?: boolean;
+	class?: string;
+	id?: string;
+	ariaLabel?: string;
+}
+
+const {
+	title,
+	subtitle,
+	badge,
+	headingLevel = "h2",
+	accent = true,
+	compact = false,
+	class: className = "",
+	id,
+	ariaLabel,
+} = Astro.props;
+
+const hasHeader = Boolean(title || subtitle || Astro.slots.has("actions"));
+const HeadingTag = headingLevel;
+const headingSizeClass =
+	headingLevel === "h1"
+		? "text-2xl md:text-3xl"
+		: headingLevel === "h2"
+			? "text-lg md:text-xl"
+			: "text-base md:text-lg";
+---
+
+<section
+	id={id}
+	aria-label={ariaLabel}
+	class:list={[
+		"card-base z-10 relative w-full onload-animation",
+		compact ? "px-5 md:px-7 py-4 md:py-5" : "px-6 md:px-9 py-6",
+		className,
+	]}
+>
+	{
+		hasHeader && (
+			<div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+				<div class="min-w-0 flex-1">
+					{title && (
+						<div class="flex items-center gap-2.5 flex-wrap">
+							{accent && (
+								<span
+									class:list={[
+										"w-1 rounded-md bg-[var(--primary)] inline-block shrink-0",
+										headingLevel === "h1" ? "h-5" : "h-4",
+									]}
+									aria-hidden="true"
+								/>
+							)}
+							<HeadingTag
+								class:list={[
+									"font-bold text-black/90 dark:text-white/90 tracking-tight",
+									headingSizeClass,
+								]}
+							>
+								{title}
+							</HeadingTag>
+							{badge && <StatusPill size="xs">{badge}</StatusPill>}
+						</div>
+					)}
+					{subtitle && (
+						<p class="text-sm text-black/55 dark:text-white/55 mt-1.5 leading-relaxed">
+							{subtitle}
+						</p>
+					)}
+				</div>
+				{Astro.slots.has("actions") && (
+					<div class="flex items-center gap-2 shrink-0">
+						<slot name="actions" />
+					</div>
+				)}
+			</div>
+		)
+	}
+	<slot />
+</section>

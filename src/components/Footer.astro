@@ -1,0 +1,41 @@
+---
+import { profileConfig, siteConfig } from "../config";
+import { url } from "../utils/url-utils";
+
+const currentYear = new Date().getFullYear();
+const counterPeekParam = import.meta.env.DEV ? "&peek=1" : "";
+const counterSrc = `https://counter.sqnori.com/@Unnori.blog?length=5&height=54&gap=2&hd=1${counterPeekParam}`;
+---
+
+<div class="transition border-t border-black/10 dark:border-white/15 my-10 border-dashed mx-32"></div>
+<div class="transition border-dashed border-[oklch(85%_0.01_var(--hue))] dark:border-white/15 rounded-2xl mb-12 flex flex-col items-center justify-center gap-3 px-6">
+    <a
+        href="https://readme.sqnori.com/sponsor"
+        target="_blank"
+        rel="noopener noreferrer"
+        title="访客计数 · 云纪的小窝"
+        class="inline-flex items-center justify-center min-h-[54px] min-w-[236px] opacity-90 hover:opacity-100 transition"
+    >
+        <img
+            src={counterSrc}
+            alt="云纪的小窝访客计数"
+            width="236"
+            height="54"
+            loading="lazy"
+            decoding="async"
+            class="h-[54px] w-auto select-none"
+        />
+    </a>
+    <div class="transition text-50 text-sm text-center leading-relaxed">
+        &copy; <span id="copyright-year">{currentYear}</span> {profileConfig.name} · {siteConfig.title} /
+        <a class="transition link text-[var(--primary)] font-medium" target="_blank" href={url("rss.xml")}>RSS</a> /
+        <a class="transition link text-[var(--primary)] font-medium" target="_blank" href={url("sitemap-index.xml")}>Sitemap</a> /
+        <a class="transition link text-[var(--primary)] font-medium" href={url("/friends/")}>友链</a>
+        <br />
+        Powered by
+        <a class="transition link text-[var(--primary)] font-medium" target="_blank" rel="noopener noreferrer" href="https://astro.build">Astro</a> &amp;
+        <a class="transition link text-[var(--primary)] font-medium" target="_blank" rel="noopener noreferrer" href="https://github.com/saicaca/fuwari">Fuwari</a>
+        · Hosted on
+        <a class="transition link text-[var(--primary)] font-medium" target="_blank" rel="noopener noreferrer" href="https://pages.cloudflare.com">Cloudflare Pages</a>
+    </div>
+</div>

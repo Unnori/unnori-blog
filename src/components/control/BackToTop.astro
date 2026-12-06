@@ -1,0 +1,57 @@
+---
+import { Icon } from "astro-icon/components";
+---
+
+<!-- There can't be a filter on parent element, or it will break `fixed` -->
+<div class="back-to-top-wrapper hidden lg:block">
+    <div id="back-to-top-btn" class="back-to-top-btn hide flex items-center rounded-2xl overflow-hidden transition border border-[var(--surface-border)] shadow-sm dark:shadow-none" onclick="backToTop()">
+        <button aria-label="回到顶部" title="回到顶部" class="btn-card h-[3.25rem] w-[3.25rem]">
+            <Icon name="material-symbols:keyboard-arrow-up-rounded" class="mx-auto"></Icon>
+        </button>
+    </div>
+</div>
+
+<style lang="stylus">
+.back-to-top-wrapper
+    width: 3.25rem
+    height: 3.25rem
+    position: absolute
+    right: 0
+    top: 0
+    pointer-events: none
+
+.back-to-top-btn
+    color: var(--primary)
+    font-size: 2rem
+    font-weight: bold
+    position: fixed
+    right: 1.5rem
+    bottom: 2.5rem
+    opacity: 1
+    cursor: pointer
+    pointer-events: auto
+    z-index: 40
+    &.hide
+        transform: translateY(0.75rem) scale(0.92)
+        opacity: 0
+        pointer-events: none
+    &:active
+        transform: scale(0.92)
+
+@media (min-width: 1440px)
+    .back-to-top-btn
+        right: auto
+        bottom: 6rem
+        transform: translateX(4.5rem)
+        &.hide
+            transform: translateX(4.5rem) scale(0.92)
+        &:active
+            transform: translateX(4.5rem) scale(0.92)
+
+</style>
+
+<script is:raw is:inline>
+function backToTop() {
+    window.scroll({ top: 0, behavior: 'smooth' });
+}
+</script>

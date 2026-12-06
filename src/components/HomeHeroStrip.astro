@@ -1,0 +1,143 @@
+---
+import SectionCard from "@components/ui/SectionCard.astro";
+import StatusPill from "@components/ui/StatusPill.astro";
+import ThemePicture from "@components/ui/ThemePicture.astro";
+import { Icon } from "astro-icon/components";
+import { friendLinks } from "../data/friends";
+import { extraProjects, loadSuiteProjects } from "../data/projects";
+import { url } from "../utils/url-utils";
+
+interface Props {
+	postCount: number;
+	class?: string;
+}
+
+const { postCount, class: className = "" } = Astro.props;
+const { items: suiteItems } = await loadSuiteProjects();
+const totalProjects = suiteItems.length + extraProjects.length;
+const friendLabel =
+	friendLinks.length > 0 ? `${friendLinks.length} 位友邻` : "友链虚位以待";
+---
+
+<SectionCard compact class:list={["mb-4", className]} ariaLabel="小窝手账条">
+	<div class="flex flex-col gap-4">
+		<!-- 上半区：克制问候 + 小窝坐标胶囊 -->
+		<div class="flex flex-wrap items-center justify-between gap-3">
+			<div class="min-w-0">
+				<div class="flex items-center gap-2 text-lg md:text-xl font-bold text-90 tracking-tight">
+					<svg
+						xmlns="http://www.w3.org/2000/svg"
+						viewBox="0 0 256 256"
+						fill="currentColor"
+						class="w-5 h-5 text-[var(--primary)] shrink-0"
+						aria-hidden="true"
+					>
+						<path
+							d="M128 16 C144 96 160 112 240 128 C160 144 144 158 128 240 C112 158 96 144 16 128 C96 112 112 96 128 16 Z"
+							opacity="0.22"
+						></path>
+						<path
+							d="M128 38 C140 100 156 116 218 128 C156 140 140 156 128 218 C116 156 100 140 38 128 C100 116 116 100 128 38 Z"
+						></path>
+					</svg>
+					<span>欢迎来云纪的小窝坐坐</span>
+				</div>
+				<p class="text-sm text-50 mt-1 leading-relaxed">
+					这里存放着折腾手记、桌宠扩展，和一些慢慢攒起来的小物件。
+				</p>
+			</div>
+
+			<div class="flex flex-wrap items-center gap-2 shrink-0">
+				<a
+					href={url("/archive/")}
+					class="hover:opacity-85 active:scale-95 transition"
+				>
+					<StatusPill tone="primary" size="sm">
+						<Icon name="material-symbols:menu-book-outline-rounded" class="text-sm" />
+						<span>{postCount} 篇手记</span>
+					</StatusPill>
+				</a>
+				<a
+					href={url("/projects/")}
+					class="hover:opacity-85 active:scale-95 transition"
+				>
+					<StatusPill tone="sky" size="sm">
+						<Icon name="fa6-solid:cubes" class="text-[0.72rem]" />
+						<span>{totalProjects} 个开源作品</span>
+					</StatusPill>
+				</a>
+				<a
+					href={url("/friends/")}
+					class="hover:opacity-85 active:scale-95 transition"
+				>
+					<StatusPill tone="sakura" size="sm">
+						<Icon name="material-symbols:favorite-outline-rounded" class="text-sm" />
+						<span>{friendLabel}</span>
+					</StatusPill>
+				</a>
+			</div>
+		</div>
+
+		<!-- 分割线 -->
+		<div class="border-t border-dashed border-[var(--surface-border)]"></div>
+
+		<!-- 下半区：随机猫猫小纸条（4:1 比例容器防抖，支持点击换一句与亮暗同步） -->
+		<div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+			<div
+				id="home-cat-note-wrap"
+				class="w-full max-w-[540px] aspect-[4/1] flex items-center justify-start"
+			>
+				<ThemePicture
+					lightSrc="https://readme.sqnori.com/note/@blog?mode=light"
+					darkSrc="https://readme.sqnori.com/note/@blog?mode=dark"
+					alt="随机猫猫小纸条"
+					width="600"
+					height="150"
+					class="w-full"
+					imgClass="w-full h-auto rounded-lg select-none"
+				/>
+			</div>
+
+			<button
+				type="button"
+				id="refresh-cat-note-btn"
+				title="换一张随机小纸条"
+				class="btn-plain rounded-lg px-3 py-1.5 text-xs font-medium text-50 flex items-center gap-1.5 shrink-0 active:scale-95"
+			>
+				<Icon name="material-symbols:refresh-rounded" class="text-base" />
+				<span>换一句</span>
+			</button>
+		</div>
+	</div>
+</SectionCard>
+
+<script>
+	function bindCatNoteRefresh() {
+		const btn = document.getElementById("refresh-cat-note-btn");
+		const wrap = document.getElementById("home-cat-note-wrap");
+		if (!btn || !wrap || btn.dataset.bound === "1") return;
+		btn.dataset.bound = "1";
+		btn.addEventListener("click", () => {
+			const ts = Date.now();
+			const imgs = wrap.querySelectorAll<HTMLImageElement>("img");
+			imgs.forEach((img) => {
+				const base = img.src.split("&t=")[0];
+				img.src = `${base}&t=${ts}`;
+			});
+		});
+	}
+
+	const win = window as Window & { __unnoriCatNoteSwup?: boolean };
+	if (!win.__unnoriCatNoteSwup) {
+		win.__unnoriCatNoteSwup = true;
+		const hook = () => {
+			window.swup?.hooks?.on("page:view", bindCatNoteRefresh);
+		};
+		if (window.swup?.hooks) {
+			hook();
+		} else {
+			document.addEventListener("swup:enable", hook, { once: true });
+		}
+	}
+	bindCatNoteRefresh();
+</script>

@@ -1,0 +1,42 @@
+---
+interface Props {
+	lightSrc: string;
+	darkSrc: string;
+	alt: string;
+	width?: number | string;
+	height?: number | string;
+	class?: string;
+	imgClass?: string;
+}
+
+const {
+	lightSrc,
+	darkSrc,
+	alt,
+	width,
+	height,
+	class: className = "",
+	imgClass = "",
+} = Astro.props;
+---
+
+<span class:list={["inline-block leading-none", className]}>
+	<img
+		src={lightSrc}
+		alt={alt}
+		width={width}
+		height={height}
+		loading="lazy"
+		decoding="async"
+		class:list={["block dark:hidden", imgClass]}
+	/>
+	<img
+		src={darkSrc}
+		alt={alt}
+		width={width}
+		height={height}
+		loading="lazy"
+		decoding="async"
+		class:list={["hidden dark:block", imgClass]}
+	/>
+</span>

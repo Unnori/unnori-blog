@@ -1,0 +1,37 @@
+---
+interface Props {
+	href?: string;
+	external?: boolean;
+	interactive?: boolean;
+	padding?: "sm" | "md";
+	class?: string;
+}
+
+const {
+	href,
+	external = false,
+	interactive = Boolean(href),
+	padding = "md",
+	class: className = "",
+} = Astro.props;
+
+const paddingClass = padding === "sm" ? "p-3.5" : "p-4";
+const surfaceClass = interactive ? "ui-subcard-interactive" : "ui-subcard";
+---
+
+{
+	href ? (
+		<a
+			href={href}
+			target={external ? "_blank" : undefined}
+			rel={external ? "noopener noreferrer" : undefined}
+			class:list={["block", surfaceClass, paddingClass, className]}
+		>
+			<slot />
+		</a>
+	) : (
+		<div class:list={[surfaceClass, paddingClass, className]}>
+			<slot />
+		</div>
+	)
+}

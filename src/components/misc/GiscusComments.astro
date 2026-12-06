@@ -1,0 +1,149 @@
+---
+import EmptySlot from "@components/ui/EmptySlot.astro";
+import SectionCard from "@components/ui/SectionCard.astro";
+import StatusPill from "@components/ui/StatusPill.astro";
+import { giscusConfig } from "@/config";
+
+interface Props {
+	class?: string;
+}
+
+const { class: className = "" } = Astro.props;
+const isConfigured =
+	giscusConfig.enable &&
+	Boolean(giscusConfig.repo) &&
+	Boolean(giscusConfig.repoId) &&
+	Boolean(giscusConfig.categoryId);
+---
+
+<SectionCard title="评论区" ariaLabel="评论区" class={className}>
+	<StatusPill slot="actions" tone="muted" size="xs">
+		Powered by Giscus
+	</StatusPill>
+
+	{
+		isConfigured ? (
+			<div
+				id="giscus-container"
+				data-repo={giscusConfig.repo}
+				data-repo-id={giscusConfig.repoId}
+				data-category={giscusConfig.category}
+				data-category-id={giscusConfig.categoryId}
+				data-mapping={giscusConfig.mapping || "pathname"}
+				data-strict={giscusConfig.strict || "0"}
+				data-reactions-enabled={giscusConfig.reactionsEnabled || "1"}
+				data-emit-metadata={giscusConfig.emitMetadata || "0"}
+				data-input-position={giscusConfig.inputPosition || "top"}
+				data-lang={giscusConfig.lang || "zh-CN"}
+				class="min-h-[120px]"
+			/>
+		) : (
+			<EmptySlot
+				icon="material-symbols:chat-bubble-outline-rounded"
+				title="评论槽位已就绪（基于 GitHub Discussions）"
+			>
+				<p class="text-sm text-black/60 dark:text-white/60 leading-relaxed">
+					将本博客推送到 GitHub 并开启 Discussions 后，前往{" "}
+					<a
+						href="https://giscus.app/zh-CN"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="link text-[var(--primary)] font-medium underline decoration-dashed underline-offset-4"
+					>
+						giscus.app
+					</a>{" "}
+					获取 <code>repoId</code> 与 <code>categoryId</code>，填入{" "}
+					<code>src/config.ts</code> 的 <code>giscusConfig</code> 并将{" "}
+					<code>enable</code> 设为 <code>true</code>，此处便会自动启用支持亮暗同步的无广告评论区。
+				</p>
+			</EmptySlot>
+		)
+	}
+</SectionCard>
+
+<script>
+	function getGiscusTheme() {
+		return document.documentElement.classList.contains("dark")
+			? "dark_dimmed"
+			: "light";
+	}
+
+	function syncGiscusTheme() {
+		const iframe = document.querySelector<HTMLIFrameElement>(
+			"iframe.giscus-frame",
+		);
+		if (!iframe?.contentWindow) return;
+		iframe.contentWindow.postMessage(
+			{ giscus: { setConfig: { theme: getGiscusTheme() } } },
+			"https://giscus.app",
+		);
+	}
+
+	function mountGiscus() {
+		const container = document.getElementById("giscus-container");
+		if (!container) return;
+
+		container.innerHTML = "";
+
+		const script = document.createElement("script");
+		script.src = "https://giscus.app/client.js";
+		script.async = true;
+		script.crossOrigin = "anonymous";
+		script.setAttribute("data-repo", container.dataset.repo || "");
+		script.setAttribute("data-repo-id", container.dataset.repoId || "");
+		script.setAttribute("data-category", container.dataset.category || "");
+		script.setAttribute(
+			"data-category-id",
+			container.dataset.categoryId || "",
+		);
+		script.setAttribute("data-mapping", container.dataset.mapping || "pathname");
+		script.setAttribute("data-strict", container.dataset.strict || "0");
+		script.setAttribute(
+			"data-reactions-enabled",
+			container.dataset.reactionsEnabled || "1",
+		);
+		script.setAttribute(
+			"data-emit-metadata",
+			container.dataset.emitMetadata || "0",
+		);
+		script.setAttribute(
+			"data-input-position",
+			container.dataset.inputPosition || "top",
+		);
+		script.setAttribute("data-theme", getGiscusTheme());
+		script.setAttribute("data-lang", container.dataset.lang || "zh-CN");
+		script.setAttribute("data-loading", "lazy");
+
+		container.appendChild(script);
+	}
+
+	const giscusWindow = window as Window & {
+		__unnoriGiscusBound?: boolean;
+	};
+
+	if (!giscusWindow.__unnoriGiscusBound) {
+		giscusWindow.__unnoriGiscusBound = true;
+
+		const observer = new MutationObserver(() => {
+			syncGiscusTheme();
+		});
+		observer.observe(document.documentElement, {
+			attributes: true,
+			attributeFilter: ["class"],
+		});
+
+		const bindSwup = () => {
+			window.swup?.hooks?.on("page:view", () => {
+				mountGiscus();
+			});
+		};
+
+		if (window.swup?.hooks) {
+			bindSwup();
+		} else {
+			document.addEventListener("swup:enable", bindSwup, { once: true });
+		}
+	}
+
+	mountGiscus();
+</script>
