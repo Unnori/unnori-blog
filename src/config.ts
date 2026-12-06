@@ -110,17 +110,15 @@ export const expressiveCodeConfig: ExpressiveCodeConfig = {
 
 /**
  * Giscus 评论配置（基于 GitHub Discussions，零后端免费运行）
- * 启用方式：
- * 1. 将本博客推上 GitHub 公开仓库（如 Unnori/unnori-blog），在仓库 Settings -> Features 勾选 Discussions
- * 2. 访问 https://giscus.app/zh-CN 绑定仓库并获取 repoId 与 categoryId
- * 3. 将下面四个字段填好、enable 改为 true 即可在所有文章页与友链页自动开启评论
+ * 仓库 Unnori/unnori-blog 已开启 Discussions 并绑定 Announcements 分类；
+ * 访客留言前需确保仓库已安装 Giscus GitHub App（https://github.com/apps/giscus）。
  */
 export const giscusConfig: GiscusConfig = {
-	enable: false,
+	enable: true,
 	repo: "Unnori/unnori-blog",
-	repoId: "",
+	repoId: "R_kgDOWIobTA",
 	category: "Announcements",
-	categoryId: "",
+	categoryId: "DIC_kwDOWIobTM4DMyOj",
 	mapping: "pathname",
 	strict: "0",
 	reactionsEnabled: "1",
