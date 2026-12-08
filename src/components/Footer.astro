@@ -1,4 +1,5 @@
 ---
+import ThemePicture from "@components/ui/ThemePicture.astro";
 import { profileConfig, siteConfig } from "../config";
 import { url } from "../utils/url-utils";
 
@@ -7,7 +8,17 @@ const counterPeekParam = import.meta.env.DEV ? "&peek=1" : "";
 const counterSrc = `https://counter.sqnori.com/@Unnori.blog?length=5&height=54&gap=2&hd=1${counterPeekParam}`;
 ---
 
-<div class="transition border-t border-black/10 dark:border-white/15 my-10 border-dashed mx-32"></div>
+<div class="my-8 flex justify-center px-4">
+	<ThemePicture
+		lightSrc="https://readme.sqnori.com/svg/divider?mode=light"
+		darkSrc="https://readme.sqnori.com/svg/divider?mode=dark"
+		alt="四角星分割线"
+		width="840"
+		height="32"
+		class="w-full max-w-[44rem]"
+		imgClass="w-full h-8 object-contain select-none"
+	/>
+</div>
 <div class="transition border-dashed border-[oklch(85%_0.01_var(--hue))] dark:border-white/15 rounded-2xl mb-12 flex flex-col items-center justify-center gap-3 px-6">
     <a
         href="https://readme.sqnori.com/sponsor"
@@ -37,5 +48,17 @@ const counterSrc = `https://counter.sqnori.com/@Unnori.blog?length=5&height=54&g
         <a class="transition link text-[var(--primary)] font-medium" target="_blank" rel="noopener noreferrer" href="https://github.com/saicaca/fuwari">Fuwari</a>
         · Hosted on
         <a class="transition link text-[var(--primary)] font-medium" target="_blank" rel="noopener noreferrer" href="https://pages.cloudflare.com">Cloudflare Pages</a>
+    </div>
+    <div class="flex items-center justify-center gap-2 text-xs text-50">
+        <img
+            src="https://img.sqnori.com/stickers/Nori_sparkle.webp"
+            alt="云纪撒花表情包，画师为米画师 @十一飒"
+            width="28"
+            height="28"
+            loading="lazy"
+            decoding="async"
+            class="w-7 h-7 object-contain select-none"
+        />
+        <span>云纪 &amp; 云洄 &amp; Gemini · 独立桌宠与开源作坊</span>
     </div>
 </div>

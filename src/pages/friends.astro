@@ -4,8 +4,8 @@ import EmptySlot from "@components/ui/EmptySlot.astro";
 import SectionCard from "@components/ui/SectionCard.astro";
 import StatusPill from "@components/ui/StatusPill.astro";
 import SubCard from "@components/ui/SubCard.astro";
+import UnnoriIcon from "@components/ui/UnnoriIcon.astro";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
-import { Icon } from "astro-icon/components";
 import { friendLinks, mySiteCard } from "../data/friends";
 
 const myCardYaml = `- name: ${mySiteCard.name}
@@ -14,12 +14,12 @@ const myCardYaml = `- name: ${mySiteCard.name}
   description: ${mySiteCard.description}`;
 ---
 
-<MainGridLayout title="友链" description="云纪的小窝 · 朋友们与友链交换">
+<MainGridLayout title="友链" description="云纪的小窝 · 友链交换与串门坐标">
 	<div class="flex flex-col gap-4 w-full">
 		<SectionCard
 			title="朋友们"
 			headingLevel="h1"
-			subtitle="互联网很大，能顺着一根链接串门到彼此的小窝是一件很浪漫的事。"
+			subtitle="能顺着一根链接串门到同频朋友的博客里挺有意思的，写独立博客或折腾开源工具的朋友欢迎来换。"
 		>
 			{
 				friendLinks.length > 0 ? (
@@ -51,9 +51,9 @@ const myCardYaml = `- name: ${mySiteCard.name}
 										{item.description}
 									</p>
 								</div>
-								<Icon
-									name="fa6-solid:arrow-up-right-from-square"
-									class="text-xs text-25 group-hover:text-[var(--primary)] transition shrink-0"
+								<UnnoriIcon
+									name="arrow-square-out"
+									class="text-xs text-30 group-hover:text-[var(--primary)] transition"
 								/>
 							</SubCard>
 						))}
@@ -61,9 +61,9 @@ const myCardYaml = `- name: ${mySiteCard.name}
 				) : (
 					<EmptySlot
 						stickerSrc="https://img.sqnori.com/stickers/Nori_peek.webp"
-						stickerAlt="云纪探头表情包（画师：米画师 @十一飒）"
-						title="小窝刚粉刷好，友链墙目前虚位以待 ✦"
-						description="等这里慢慢填满折腾记录和文章、把页面收拾得自己也越看越顺眼之后，再陆续邀请常来串门的朋友一起住进来。如果你也喜欢折腾开源小工具或独立博客，欢迎先在下方评论区留个脚印！"
+						stickerAlt="云纪探头表情包，画师为米画师 @十一飒"
+						title="友链墙暂时还是空的"
+						description="博客刚搭起来不久，先把自己的文章和页面慢慢收拾顺眼，之后再陆续把常串门的朋友加进来。如果你也在认真写博客或折腾小工具，欢迎在下面评论区留个名片。"
 					/>
 				)
 			}
@@ -77,7 +77,7 @@ const myCardYaml = `- name: ${mySiteCard.name}
 				data-yaml={myCardYaml}
 				class="btn-regular rounded-lg px-3 py-1.5 text-xs font-medium flex items-center gap-1.5 active:scale-95"
 			>
-				<Icon name="material-symbols:content-copy-outline-rounded" class="text-sm" />
+				<UnnoriIcon name="copy" class="text-sm" />
 				<span id="copy-friend-yaml-label">复制 YAML 名片</span>
 			</button>
 
@@ -112,7 +112,7 @@ const myCardYaml = `- name: ${mySiteCard.name}
 			</div>
 
 			<div class="mt-4 text-xs text-50 flex flex-wrap gap-x-4 gap-y-1">
-				<span>· 原则：先友后链，站点可正常访问、以原创或认真记录为主</span>
+				<span>· 原则：站点能正常打开、确实在认真写内容或折腾项目就行，先聊聊认识一下再互挂</span>
 				<span>· 订阅地址：<a href="/rss.xml" target="_blank" class="link text-[var(--primary)] font-mono">{mySiteCard.rss}</a></span>
 			</div>
 		</SectionCard>

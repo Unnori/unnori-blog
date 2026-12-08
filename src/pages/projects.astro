@@ -2,8 +2,8 @@
 import SectionCard from "@components/ui/SectionCard.astro";
 import StatusPill, { type PillTone } from "@components/ui/StatusPill.astro";
 import SubCard from "@components/ui/SubCard.astro";
+import UnnoriIcon from "@components/ui/UnnoriIcon.astro";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
-import { Icon } from "astro-icon/components";
 import {
 	extraProjects,
 	loadSuiteProjects,
@@ -42,7 +42,7 @@ const categoryToneMap: Record<string, PillTone> = {
 					rel="noopener noreferrer"
 					class="btn-regular rounded-lg px-3.5 py-2 text-xs font-medium flex items-center gap-1.5 active:scale-95"
 				>
-					<Icon name="fa6-solid:cubes" class="text-xs" />
+					<UnnoriIcon name="cube" class="text-sm" />
 					<span>独立传送门</span>
 				</a>
 				<a
@@ -51,13 +51,13 @@ const categoryToneMap: Record<string, PillTone> = {
 					rel="noopener noreferrer"
 					class="btn-regular rounded-lg px-3.5 py-2 text-xs font-medium flex items-center gap-1.5 active:scale-95"
 				>
-					<Icon name="fa6-brands:github" class="text-sm" />
+					<UnnoriIcon name="github-logo" class="text-sm" />
 					<span>GitHub</span>
 				</a>
 			</div>
 
 			<p class="text-sm text-50 leading-relaxed -mt-1">
-				主要是给 Cortico / Coopanion 桌宠生态搓的 World 与 Provider 扩展，目录构建时自动同步自{" "}
+				主要是给 Cortico / Coopanion 桌宠搓的 World 与 Provider 扩展，外加顺手做的游戏 Mod 和服务端。构建时会自动拉取{" "}
 				<a
 					href="https://readme.sqnori.com/suite"
 					target="_blank"
@@ -66,7 +66,7 @@ const categoryToneMap: Record<string, PillTone> = {
 				>
 					readme.sqnori.com/suite
 				</a>
-				{syncedFromCloud ? "（已实时同步云端目录）" : "（离线快照）"}。
+				{" "}的目录，{syncedFromCloud ? "当前展示的是云端实时版本" : "离线构建时会自动回退到本地快照"}。
 			</p>
 		</SectionCard>
 
@@ -94,8 +94,27 @@ const categoryToneMap: Record<string, PillTone> = {
 												</StatusPill>
 											)}
 										</div>
-										<div class="text-[0.75rem] font-mono text-30 truncate mt-0.5">
-											{item.package}
+										<div class="mt-0.5 flex items-center gap-1.5 min-w-0">
+											<span class="text-[0.75rem] font-mono text-30 truncate">
+												{item.package}
+											</span>
+											<button
+												type="button"
+												data-copy-pkg={item.package}
+												title={`复制扩展名 ${item.package} 去扩展市场搜索`}
+												aria-label={`复制扩展名 ${item.package}`}
+												class="copy-pkg-btn btn-plain rounded-md px-1.5 py-0.5 text-[0.7rem] font-medium inline-flex items-center gap-1 shrink-0 active:scale-95"
+											>
+												<UnnoriIcon
+													name="copy"
+													class="copy-icon text-xs"
+												/>
+												<UnnoriIcon
+													name="check"
+													class="check-icon text-xs text-[var(--primary)] hidden"
+												/>
+												<span class="copy-label">复制</span>
+											</button>
 										</div>
 										<p class="text-sm text-75 mt-2 leading-relaxed">
 											{item.descZh}
@@ -109,7 +128,7 @@ const categoryToneMap: Record<string, PillTone> = {
 											rel="noopener noreferrer"
 											class="btn-plain rounded-lg px-2.5 py-1 text-xs font-medium flex items-center gap-1.5"
 										>
-											<Icon name="fa6-brands:github" class="text-xs" />
+											<UnnoriIcon name="github-logo" class="text-sm" />
 											<span>GitHub</span>
 										</a>
 										{item.npm && (
@@ -119,7 +138,7 @@ const categoryToneMap: Record<string, PillTone> = {
 												rel="noopener noreferrer"
 												class="btn-plain rounded-lg px-2.5 py-1 text-xs font-medium flex items-center gap-1.5"
 											>
-												<Icon name="fa6-brands:npm" class="text-sm" />
+												<UnnoriIcon name="package" class="text-sm" />
 												<span>npm</span>
 											</a>
 										)}
@@ -160,7 +179,7 @@ const categoryToneMap: Record<string, PillTone> = {
 									rel="noopener noreferrer"
 									class="btn-plain rounded-lg px-2.5 py-1 text-xs font-medium flex items-center gap-1.5"
 								>
-									<Icon name="fa6-brands:github" class="text-xs" />
+									<UnnoriIcon name="github-logo" class="text-sm" />
 									<span>GitHub</span>
 								</a>
 								{proj.homepage && (
@@ -170,9 +189,9 @@ const categoryToneMap: Record<string, PillTone> = {
 										rel="noopener noreferrer"
 										class="btn-plain rounded-lg px-2.5 py-1 text-xs font-medium flex items-center gap-1.5"
 									>
-										<Icon
-											name="fa6-solid:arrow-up-right-from-square"
-											class="text-[0.7rem]"
+										<UnnoriIcon
+											name="arrow-square-out"
+											class="text-xs"
 										/>
 										<span>在线站点</span>
 									</a>
@@ -185,3 +204,75 @@ const categoryToneMap: Record<string, PillTone> = {
 		</SectionCard>
 	</div>
 </MainGridLayout>
+
+<script>
+	async function copyText(text: string): Promise<boolean> {
+		if (navigator.clipboard?.writeText) {
+			try {
+				await navigator.clipboard.writeText(text);
+				return true;
+			} catch {
+				// 降级到传统选区复制
+			}
+		}
+		try {
+			const textarea = document.createElement("textarea");
+			textarea.value = text;
+			textarea.setAttribute("readonly", "");
+			textarea.style.position = "fixed";
+			textarea.style.opacity = "0";
+			document.body.appendChild(textarea);
+			textarea.select();
+			const ok = document.execCommand("copy");
+			document.body.removeChild(textarea);
+			return ok;
+		} catch {
+			return false;
+		}
+	}
+
+	const copyTimers = new WeakMap<HTMLButtonElement, number>();
+	const win = window as Window & { __unnoriProjectCopyBound?: boolean };
+
+	if (!win.__unnoriProjectCopyBound) {
+		win.__unnoriProjectCopyBound = true;
+		document.addEventListener("click", async (event) => {
+			const target = event.target;
+			if (!(target instanceof Element)) return;
+			const btn = target.closest<HTMLButtonElement>(".copy-pkg-btn");
+			if (!btn) return;
+
+			const pkg = btn.dataset.copyPkg;
+			if (!pkg) return;
+
+			const copyIcon = btn.querySelector<HTMLElement>(".copy-icon");
+			const checkIcon = btn.querySelector<HTMLElement>(".check-icon");
+			const label = btn.querySelector<HTMLElement>(".copy-label");
+			if (!label) return;
+
+			const prevTimer = copyTimers.get(btn);
+			if (prevTimer) {
+				window.clearTimeout(prevTimer);
+			}
+
+			const ok = await copyText(pkg);
+			if (ok) {
+				copyIcon?.classList.add("hidden");
+				checkIcon?.classList.remove("hidden");
+				label.textContent = "已复制";
+				label.classList.add("text-[var(--primary)]");
+			} else {
+				label.textContent = "复制失败";
+			}
+
+			const timer = window.setTimeout(() => {
+				copyIcon?.classList.remove("hidden");
+				checkIcon?.classList.add("hidden");
+				label.textContent = "复制";
+				label.classList.remove("text-[var(--primary)]");
+				copyTimers.delete(btn);
+			}, 1600);
+			copyTimers.set(btn, timer);
+		});
+	}
+</script>

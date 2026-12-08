@@ -1,7 +1,7 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import path from "node:path";
-import { Icon } from "astro-icon/components";
+import UnnoriIcon from "@components/ui/UnnoriIcon.astro";
 import I18nKey from "../i18n/i18nKey";
 import { i18n } from "../i18n/translation";
 import { getDir } from "../utils/url-utils";
@@ -20,6 +20,7 @@ interface Props {
 	image: string;
 	description: string;
 	draft: boolean;
+	pinned?: boolean;
 	style: string;
 }
 const {
@@ -32,6 +33,7 @@ const {
 	category,
 	image,
 	description,
+	pinned = false,
 	style,
 } = Astro.props;
 const className = Astro.props.class;
@@ -52,12 +54,12 @@ const { remarkPluginFrontmatter } = await entry.render();
         before:absolute before:top-[35px] before:left-[18px] before:hidden md:before:block
         ">
             {title}
-            <Icon class="inline text-[2rem] text-[var(--primary)] md:hidden translate-y-0.5 absolute" name="material-symbols:chevron-right-rounded" ></Icon>
-            <Icon class="text-[var(--primary)] text-[2rem] transition hidden md:inline absolute translate-y-0.5 opacity-0 group-hover:opacity-100 -translate-x-1 group-hover:translate-x-0" name="material-symbols:chevron-right-rounded"></Icon>
+            <UnnoriIcon class="inline text-[1.45rem] text-[var(--primary)] md:hidden translate-y-0.5 ml-1" name="caret-right" />
+            <UnnoriIcon class="text-[var(--primary)] text-[1.45rem] transition hidden md:inline translate-y-0.5 ml-1 opacity-0 group-hover:opacity-100 -translate-x-1 group-hover:translate-x-0" name="caret-right" />
         </a>
 
         <!-- metadata -->
-        <PostMetadata published={published} updated={updated} tags={tags} category={category} hideTagsForMobile={true} hideUpdateDate={true} class="mb-4"></PostMetadata>
+        <PostMetadata published={published} updated={updated} tags={tags} category={category} pinned={pinned} hideTagsForMobile={true} hideUpdateDate={true} class="mb-4"></PostMetadata>
 
         <!-- description -->
         <div class:list={["transition text-75 mb-3.5 pr-4", {"line-clamp-2 md:line-clamp-1": !description}]}>
@@ -65,7 +67,7 @@ const { remarkPluginFrontmatter } = await entry.render();
         </div>
 
         <!-- word count and read time  -->
-        <div class="text-sm text-black/30 dark:text-white/30 flex gap-4 transition">
+        <div class="text-sm text-black/30 dark:text-white/30 flex gap-4 transition tabular-nums">
             <div>
                 {remarkPluginFrontmatter.words} {" " + i18n(remarkPluginFrontmatter.words === 1 ? I18nKey.wordCount : I18nKey.wordsCount)}
             </div>
@@ -84,9 +86,8 @@ const { remarkPluginFrontmatter } = await entry.render();
                     ]} >
         <div class="absolute pointer-events-none z-10 w-full h-full group-hover:bg-black/30 group-active:bg-black/50 transition"></div>
         <div class="absolute pointer-events-none z-20 w-full h-full flex items-center justify-center ">
-            <Icon name="material-symbols:chevron-right-rounded"
-                  class="transition opacity-0 group-hover:opacity-100 scale-50 group-hover:scale-100 text-white text-5xl">
-            </Icon>
+            <UnnoriIcon name="caret-right"
+                  class="transition opacity-0 group-hover:opacity-100 scale-50 group-hover:scale-100 text-white text-4xl" />
         </div>
         <ImageWrapper src={image} basePath={path.join("content/posts/", getDir(entry.id))} alt="Cover Image of the Post"
                   class="w-full h-full">
@@ -98,9 +99,8 @@ const { remarkPluginFrontmatter } = await entry.render();
          absolute right-3 top-3 bottom-3 rounded-xl bg-[var(--enter-btn-bg)]
          hover:bg-[var(--enter-btn-bg-hover)] active:bg-[var(--enter-btn-bg-active)] active:scale-95
         ">
-            <Icon name="material-symbols:chevron-right-rounded"
-                  class="transition text-[var(--primary)] text-4xl mx-auto">
-            </Icon>
+            <UnnoriIcon name="caret-right"
+                  class="transition text-[var(--primary)] text-2xl mx-auto" />
         </a>
     }
 </div>

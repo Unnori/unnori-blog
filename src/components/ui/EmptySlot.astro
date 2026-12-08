@@ -1,12 +1,13 @@
 ---
-import { Icon } from "astro-icon/components";
+import type { IconId } from "./icon-types";
+import UnnoriIcon from "./UnnoriIcon.astro";
 
 interface Props {
 	title: string;
 	description?: string;
 	stickerSrc?: string;
 	stickerAlt?: string;
-	icon?: string;
+	icon?: IconId;
 	class?: string;
 }
 
@@ -41,7 +42,7 @@ const {
 			</div>
 		) : icon ? (
 			<div class="w-11 h-11 rounded-xl bg-[var(--btn-regular-bg)] text-[var(--primary)] flex items-center justify-center shrink-0">
-				<Icon name={icon} class="text-2xl" />
+				<UnnoriIcon name={icon} class="text-2xl" />
 			</div>
 		) : null
 	}

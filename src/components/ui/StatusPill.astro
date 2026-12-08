@@ -4,6 +4,7 @@ export type PillTone = "primary" | "sakura" | "sky" | "mint" | "amber" | "muted"
 interface Props {
 	tone?: PillTone;
 	mono?: boolean;
+	dot?: boolean;
 	size?: "xs" | "sm";
 	class?: string;
 }
@@ -11,17 +12,31 @@ interface Props {
 const {
 	tone = "primary",
 	mono = false,
+	dot = false,
 	size = "xs",
 	class: className = "",
 } = Astro.props;
 
 const toneClasses: Record<PillTone, string> = {
-	primary: "bg-[var(--btn-regular-bg)] text-[var(--btn-content)]",
-	sakura: "bg-[var(--pill-sakura-bg)] text-[var(--pill-sakura-text)]",
-	sky: "bg-[var(--pill-sky-bg)] text-[var(--pill-sky-text)]",
-	mint: "bg-[var(--pill-mint-bg)] text-[var(--pill-mint-text)]",
-	amber: "bg-[var(--pill-amber-bg)] text-[var(--pill-amber-text)]",
-	muted: "bg-[var(--pill-muted-bg)] text-[var(--pill-muted-text)]",
+	primary:
+		"bg-[var(--btn-regular-bg)] text-[var(--btn-content)] border-[var(--surface-border)]",
+	sakura:
+		"bg-[var(--pill-sakura-bg)] text-[var(--pill-sakura-text)] border-[var(--pill-sakura-border)]",
+	sky: "bg-[var(--pill-sky-bg)] text-[var(--pill-sky-text)] border-[var(--pill-sky-border)]",
+	mint: "bg-[var(--pill-mint-bg)] text-[var(--pill-mint-text)] border-[var(--pill-mint-border)]",
+	amber:
+		"bg-[var(--pill-amber-bg)] text-[var(--pill-amber-text)] border-[var(--pill-amber-border)]",
+	muted:
+		"bg-[var(--pill-muted-bg)] text-[var(--pill-muted-text)] border-[var(--pill-muted-border)]",
+};
+
+const dotClasses: Record<PillTone, string> = {
+	primary: "bg-[var(--primary)]",
+	sakura: "bg-[var(--pill-sakura-dot)]",
+	sky: "bg-[var(--pill-sky-dot)]",
+	mint: "bg-[var(--pill-mint-dot)]",
+	amber: "bg-[var(--pill-amber-dot)]",
+	muted: "bg-[var(--pill-muted-dot)]",
 };
 
 const sizeClass =
@@ -30,12 +45,20 @@ const sizeClass =
 
 <span
 	class:list={[
-		"inline-flex items-center gap-1 rounded-[var(--radius-small)] font-medium leading-tight shrink-0 transition-colors",
+		"inline-flex items-center gap-1.5 rounded-full border font-medium leading-tight shrink-0 transition-colors tabular-nums",
 		toneClasses[tone],
 		sizeClass,
 		mono && "font-mono",
 		className,
 	]}
 >
+	{
+		dot && (
+			<span
+				class:list={["w-1.5 h-1.5 rounded-full shrink-0", dotClasses[tone]]}
+				aria-hidden="true"
+			/>
+		)
+	}
 	<slot />
 </span>

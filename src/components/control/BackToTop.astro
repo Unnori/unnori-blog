@@ -1,12 +1,12 @@
 ---
-import { Icon } from "astro-icon/components";
+import UnnoriIcon from "@components/ui/UnnoriIcon.astro";
 ---
 
 <!-- There can't be a filter on parent element, or it will break `fixed` -->
 <div class="back-to-top-wrapper hidden lg:block">
     <div id="back-to-top-btn" class="back-to-top-btn hide flex items-center rounded-2xl overflow-hidden transition border border-[var(--surface-border)] shadow-sm dark:shadow-none" onclick="backToTop()">
         <button aria-label="回到顶部" title="回到顶部" class="btn-card h-[3.25rem] w-[3.25rem]">
-            <Icon name="material-symbols:keyboard-arrow-up-rounded" class="mx-auto"></Icon>
+            <UnnoriIcon name="caret-up" class="mx-auto text-[1.5rem]" />
         </button>
     </div>
 </div>

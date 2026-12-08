@@ -2,7 +2,8 @@
 import SectionCard from "@components/ui/SectionCard.astro";
 import StatusPill from "@components/ui/StatusPill.astro";
 import ThemePicture from "@components/ui/ThemePicture.astro";
-import { Icon } from "astro-icon/components";
+import UnnoriIcon from "@components/ui/UnnoriIcon.astro";
+import chibiMascot from "../assets/images/chibi-mascot.webp";
 import { friendLinks } from "../data/friends";
 import { extraProjects, loadSuiteProjects } from "../data/projects";
 import { url } from "../utils/url-utils";
@@ -16,35 +17,31 @@ const { postCount, class: className = "" } = Astro.props;
 const { items: suiteItems } = await loadSuiteProjects();
 const totalProjects = suiteItems.length + extraProjects.length;
 const friendLabel =
-	friendLinks.length > 0 ? `${friendLinks.length} 位友邻` : "友链虚位以待";
+	friendLinks.length > 0 ? `${friendLinks.length} 位友邻` : "友链待补充";
 ---
 
 <SectionCard compact class:list={["mb-4", className]} ariaLabel="小窝手账条">
 	<div class="flex flex-col gap-4">
-		<!-- 上半区：克制问候 + 小窝坐标胶囊 -->
+		<!-- 上半区：作坊风格问候与手账坐标胶囊 -->
 		<div class="flex flex-wrap items-center justify-between gap-3">
-			<div class="min-w-0">
-				<div class="flex items-center gap-2 text-lg md:text-xl font-bold text-90 tracking-tight">
-					<svg
-						xmlns="http://www.w3.org/2000/svg"
-						viewBox="0 0 256 256"
-						fill="currentColor"
-						class="w-5 h-5 text-[var(--primary)] shrink-0"
-						aria-hidden="true"
-					>
-						<path
-							d="M128 16 C144 96 160 112 240 128 C160 144 144 158 128 240 C112 158 96 144 16 128 C96 112 112 96 128 16 Z"
-							opacity="0.22"
-						></path>
-						<path
-							d="M128 38 C140 100 156 116 218 128 C156 140 140 156 128 218 C116 156 100 140 38 128 C100 116 116 100 128 38 Z"
-						></path>
-					</svg>
-					<span>欢迎来云纪的小窝坐坐</span>
+			<div class="flex items-start sm:items-center gap-3 min-w-0 max-w-full">
+				<img
+					src={chibiMascot.src}
+					alt="云纪的 Q 版小人"
+					width="48"
+					height="48"
+					decoding="async"
+					draggable="false"
+					class="w-11 h-11 sm:w-12 sm:h-12 object-contain select-none pointer-events-none shrink-0"
+				/>
+				<div class="min-w-0">
+					<div class="flex items-center gap-2 text-lg md:text-xl font-bold text-90 tracking-tight">
+						<span>欢迎来云纪的小窝坐坐</span>
+					</div>
+					<p class="text-sm text-50 mt-1 leading-relaxed">
+						给 Coopanion 桌宠接手和眼时记下的折腾实录、Cortico 扩展与游戏 Mod 踩坑笔记，偶尔也留些没说完的生活碎片。
+					</p>
 				</div>
-				<p class="text-sm text-50 mt-1 leading-relaxed">
-					这里存放着折腾手记、桌宠扩展，和一些慢慢攒起来的小物件。
-				</p>
 			</div>
 
 			<div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -52,8 +49,8 @@ const friendLabel =
 					href={url("/archive/")}
 					class="hover:opacity-85 active:scale-95 transition"
 				>
-					<StatusPill tone="primary" size="sm">
-						<Icon name="material-symbols:menu-book-outline-rounded" class="text-sm" />
+					<StatusPill tone="primary" size="sm" dot>
+						<UnnoriIcon name="book-open" class="text-sm" />
 						<span>{postCount} 篇手记</span>
 					</StatusPill>
 				</a>
@@ -61,24 +58,24 @@ const friendLabel =
 					href={url("/projects/")}
 					class="hover:opacity-85 active:scale-95 transition"
 				>
-					<StatusPill tone="sky" size="sm">
-						<Icon name="fa6-solid:cubes" class="text-[0.72rem]" />
-						<span>{totalProjects} 个开源作品</span>
+					<StatusPill tone="sky" size="sm" dot>
+						<UnnoriIcon name="cube" class="text-sm" />
+						<span>{totalProjects} 个作坊扩展</span>
 					</StatusPill>
 				</a>
 				<a
 					href={url("/friends/")}
 					class="hover:opacity-85 active:scale-95 transition"
 				>
-					<StatusPill tone="sakura" size="sm">
-						<Icon name="material-symbols:favorite-outline-rounded" class="text-sm" />
+					<StatusPill tone="sakura" size="sm" dot>
+						<UnnoriIcon name="heart" class="text-sm" />
 						<span>{friendLabel}</span>
 					</StatusPill>
 				</a>
 			</div>
 		</div>
 
-		<!-- 分割线 -->
+		<!-- 手账票据虚线分割 -->
 		<div class="border-t border-dashed border-[var(--surface-border)]"></div>
 
 		<!-- 下半区：随机猫猫小纸条（4:1 比例容器防抖，支持点击换一句与亮暗同步） -->
@@ -102,9 +99,10 @@ const friendLabel =
 				type="button"
 				id="refresh-cat-note-btn"
 				title="换一张随机小纸条"
+				aria-label="换一张随机小纸条"
 				class="btn-plain rounded-lg px-3 py-1.5 text-xs font-medium text-50 flex items-center gap-1.5 shrink-0 active:scale-95"
 			>
-				<Icon name="material-symbols:refresh-rounded" class="text-base" />
+				<UnnoriIcon name="arrows-clockwise" class="text-sm" />
 				<span>换一句</span>
 			</button>
 		</div>

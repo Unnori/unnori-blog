@@ -1,9 +1,10 @@
 ---
-import { Icon } from "astro-icon/components";
+import UnnoriIcon from "@components/ui/UnnoriIcon.astro";
 import I18nKey from "../i18n/i18nKey";
 import { i18n } from "../i18n/translation";
 import { formatDateToYYYYMMDD } from "../utils/date-utils";
 import { getCategoryUrl, getTagUrl } from "../utils/url-utils";
+import StatusPill from "./ui/StatusPill.astro";
 
 interface Props {
 	class: string;
@@ -11,6 +12,7 @@ interface Props {
 	updated?: Date;
 	tags: string[];
 	category: string | null;
+	pinned?: boolean;
 	hideTagsForMobile?: boolean;
 	hideUpdateDate?: boolean;
 }
@@ -19,18 +21,25 @@ const {
 	updated,
 	tags,
 	category,
+	pinned = false,
 	hideTagsForMobile = false,
 	hideUpdateDate = false,
 } = Astro.props;
 const className = Astro.props.class;
 ---
 
-<div class:list={["flex flex-wrap text-neutral-500 dark:text-neutral-400 items-center gap-4 gap-x-4 gap-y-2", className]}>
+<div class:list={["flex flex-wrap text-neutral-500 dark:text-neutral-400 items-center gap-4 gap-x-4 gap-y-2 tabular-nums", className]}>
+    {pinned && (
+        <StatusPill tone="primary" size="sm">
+            <UnnoriIcon name="push-pin" class="text-sm" />
+            <span>置顶</span>
+        </StatusPill>
+    )}
     <!-- publish date -->
     <div class="flex items-center">
         <div class="meta-icon"
         >
-            <Icon name="material-symbols:calendar-today-outline-rounded" class="text-xl"></Icon>
+            <UnnoriIcon name="calendar-blank" class="text-lg" />
         </div>
         <span class="text-50 text-sm font-medium">{formatDateToYYYYMMDD(published)}</span>
     </div>
@@ -40,7 +49,7 @@ const className = Astro.props.class;
         <div class="flex items-center">
             <div class="meta-icon"
             >
-                <Icon name="material-symbols:edit-calendar-outline-rounded" class="text-xl"></Icon>
+                <UnnoriIcon name="pencil-line" class="text-lg" />
             </div>
             <span class="text-50 text-sm font-medium">{formatDateToYYYYMMDD(updated)}</span>
         </div>
@@ -50,7 +59,7 @@ const className = Astro.props.class;
     <div class="flex items-center">
         <div class="meta-icon"
         >
-            <Icon name="material-symbols:book-2-outline-rounded" class="text-xl"></Icon>
+            <UnnoriIcon name="book-bookmark" class="text-lg" />
         </div>
         <div class="flex flex-row flex-nowrap items-center">
             <a href={getCategoryUrl(category)} aria-label={`View all posts in the ${category} category`}
@@ -65,7 +74,7 @@ const className = Astro.props.class;
     <div class:list={["items-center", {"flex": !hideTagsForMobile, "hidden md:flex": hideTagsForMobile}]}>
         <div class="meta-icon"
         >
-            <Icon name="material-symbols:tag-rounded" class="text-xl"></Icon>
+            <UnnoriIcon name="tag" class="text-lg" />
         </div>
         <div class="flex flex-row flex-nowrap items-center">
             {(tags && tags.length > 0) && tags.map((tag, i) => (

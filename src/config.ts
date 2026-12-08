@@ -1,4 +1,5 @@
 import type {
+	AnnouncementConfig,
 	ExpressiveCodeConfig,
 	GiscusConfig,
 	LicenseConfig,
@@ -10,7 +11,7 @@ import { LinkPreset } from "./types/config";
 
 export const siteConfig: SiteConfig = {
 	title: "云纪的小窝",
-	subtitle: "记录折腾、灵感与日常的小角落",
+	subtitle: "民科的折腾实录、踩坑笔记，偶尔记点日常",
 	lang: "zh_CN",
 	themeColor: {
 		hue: 265, // 柔和薰衣草蓝紫，呼应 Unnori 套件色系；访客仍可自由切换主题色
@@ -30,18 +31,8 @@ export const siteConfig: SiteConfig = {
 		enable: true,
 		depth: 3,
 	},
-	favicon: [
-		{
-			src: "/favicon/favicon-light.svg",
-			theme: "light",
-			sizes: "any",
-		},
-		{
-			src: "/favicon/favicon-dark.svg",
-			theme: "dark",
-			sizes: "any",
-		},
-	],
+	// 留空以自动启用 src/constants/icon.ts 中预设的 32/128/180/192 明暗双色 PNG（Q 版大头合层紫底版）
+	favicon: [],
 };
 
 export const navBarConfig: NavBarConfig = {
@@ -68,31 +59,31 @@ export const navBarConfig: NavBarConfig = {
 export const profileConfig: ProfileConfig = {
 	avatar: "assets/images/avatar.webp",
 	name: "云纪 (Unnori)",
-	bio: "做点有趣小工具，陪桌宠探索世界 ✦",
+	bio: "语法抓瞎的民科折腾党，平时写点 Cortico 扩展和桌宠小工具",
 	links: [
 		{
 			name: "GitHub",
-			icon: "fa6-brands:github",
+			icon: "github-logo",
 			url: "https://github.com/Unnori",
 		},
 		{
 			name: "扩展传送门",
-			icon: "fa6-solid:cubes",
+			icon: "cube",
 			url: "https://readme.sqnori.com/suite",
 		},
 		{
 			name: "漂流瓶",
-			icon: "fa6-solid:envelope-open-text",
+			icon: "envelope-open",
 			url: "https://bottle.sqnori.com",
 		},
 		{
 			name: "爱发电",
-			icon: "fa6-solid:heart",
+			icon: "heart",
 			url: "https://ifdian.net/a/nori-studio",
 		},
 		{
 			name: "RSS 订阅",
-			icon: "fa6-solid:rss",
+			icon: "rss",
 			url: "/rss.xml",
 		},
 	],
@@ -125,4 +116,22 @@ export const giscusConfig: GiscusConfig = {
 	emitMetadata: "0",
 	inputPosition: "top",
 	lang: "zh-CN",
+};
+
+/**
+ * 侧边栏小窝公告 / 近况看板配置
+ * 支持随时将 enable 改为 false 关闭展示，或直接修改正文与跳转入口。
+ */
+export const announcementConfig: AnnouncementConfig = {
+	enable: true,
+	title: "小窝近况",
+	badge: "便签",
+	statusText: "夜猫子折腾中",
+	statusTone: "sakura",
+	content:
+		"最近主要在整理之前搓的 Cortico 扩展和排错笔记，想到哪写到哪。评论区已经接好了 Giscus，想串门换友链的话随时在下面留个链接。",
+	link: {
+		label: "去友链页看看",
+		url: "/friends/",
+	},
 };

@@ -1,5 +1,5 @@
 ---
-import { Icon } from "astro-icon/components";
+import UnnoriIcon from "@components/ui/UnnoriIcon.astro";
 import I18nKey from "../../i18n/i18nKey";
 import { i18n } from "../../i18n/translation";
 
@@ -24,7 +24,7 @@ const className = Astro.props.class;
     {isCollapsed && <div class="expand-btn px-4 -mb-2">
         <button class="btn-plain rounded-lg w-full h-9">
             <div class="text-[var(--primary)] flex items-center justify-center gap-2 -translate-x-2">
-                <Icon name="material-symbols:more-horiz" class="text-[1.75rem]"></Icon> {i18n(I18nKey.more)}
+                <UnnoriIcon name="dots-three" class="text-[1.5rem]" /> {i18n(I18nKey.more)}
             </div>
         </button>
     </div>}

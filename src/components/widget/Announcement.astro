@@ -1,0 +1,60 @@
+---
+import SideWidget from "@components/ui/SideWidget.astro";
+import StatusPill from "@components/ui/StatusPill.astro";
+import SubCard from "@components/ui/SubCard.astro";
+import UnnoriIcon from "@components/ui/UnnoriIcon.astro";
+import { announcementConfig } from "../../config";
+import { url } from "../../utils/url-utils";
+
+interface Props {
+	class?: string;
+	style?: string;
+}
+
+const { class: className = "", style } = Astro.props;
+const link = announcementConfig.link;
+const linkHref = link ? (link.external ? link.url : url(link.url)) : undefined;
+---
+
+{
+	announcementConfig.enable && (
+		<SideWidget
+			title={announcementConfig.title}
+			badge={announcementConfig.badge}
+			class={className}
+			style={style}
+		>
+			<SubCard padding="sm" class="flex flex-col gap-2.5">
+				{announcementConfig.statusText && (
+					<div class="flex items-center">
+						<StatusPill
+							tone={announcementConfig.statusTone ?? "sakura"}
+							size="xs"
+							dot
+						>
+							<UnnoriIcon name="megaphone" class="text-xs" />
+							<span>{announcementConfig.statusText}</span>
+						</StatusPill>
+					</div>
+				)}
+				<p class="text-xs text-75 leading-relaxed m-0">
+					{announcementConfig.content}
+				</p>
+				{link && linkHref && (
+					<a
+						href={linkHref}
+						target={link.external ? "_blank" : undefined}
+						rel={link.external ? "noopener noreferrer" : undefined}
+						class="inline-flex items-center gap-1 text-xs font-medium text-[var(--primary)] hover:opacity-80 transition w-fit"
+					>
+						<span>{link.label}</span>
+						<UnnoriIcon
+							name={link.external ? "arrow-square-out" : "caret-right"}
+							class="text-xs"
+						/>
+					</a>
+				)}
+			</SubCard>
+		</SideWidget>
+	)
+}

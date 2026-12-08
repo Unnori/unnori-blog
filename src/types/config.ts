@@ -1,3 +1,4 @@
+import type { IconId } from "@components/ui/icon-types";
 import type { AUTO_MODE, DARK_MODE, LIGHT_MODE } from "@constants/constants";
 
 export type SiteConfig = {
@@ -67,7 +68,7 @@ export type ProfileConfig = {
 	links: {
 		name: string;
 		url: string;
-		icon: string;
+		icon: IconId;
 	}[];
 };
 
@@ -89,6 +90,7 @@ export type BlogPostData = {
 	description: string;
 	tags: string[];
 	draft?: boolean;
+	pinned?: boolean;
 	image?: string;
 	category?: string;
 	prevTitle?: string;
@@ -99,6 +101,20 @@ export type BlogPostData = {
 
 export type ExpressiveCodeConfig = {
 	theme: string;
+};
+
+export type AnnouncementConfig = {
+	enable: boolean;
+	title: string;
+	badge?: string;
+	statusText?: string;
+	statusTone?: "primary" | "sakura" | "sky" | "mint" | "amber" | "muted";
+	content: string;
+	link?: {
+		label: string;
+		url: string;
+		external?: boolean;
+	};
 };
 
 export type GiscusConfig = {

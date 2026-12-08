@@ -1,0 +1,100 @@
+---
+import type { IconId } from "@components/ui/icon-types";
+import SideWidget from "@components/ui/SideWidget.astro";
+import SubCard from "@components/ui/SubCard.astro";
+import UnnoriIcon from "@components/ui/UnnoriIcon.astro";
+import {
+	getCategoryList,
+	getSortedPosts,
+	getTagList,
+} from "../../utils/content-utils";
+import { formatDateToYYYYMMDD } from "../../utils/date-utils";
+
+interface Props {
+	class?: string;
+	style?: string;
+}
+
+const { class: className = "", style } = Astro.props;
+
+const [posts, categories, tags] = await Promise.all([
+	getSortedPosts(),
+	getCategoryList(),
+	getTagList(),
+]);
+
+const renderedList = await Promise.all(posts.map((post) => post.render()));
+const totalWords = renderedList.reduce(
+	(sum, item) => sum + Number(item.remarkPluginFrontmatter.words || 0),
+	0,
+);
+
+const wordsDisplay =
+	totalWords >= 10000
+		? `${(totalWords / 10000).toFixed(1)} 万`
+		: totalWords.toLocaleString("zh-CN");
+
+let latestTimestamp = 0;
+for (const post of posts) {
+	const candidate = (post.data.updated ?? post.data.published).getTime();
+	if (candidate > latestTimestamp) {
+		latestTimestamp = candidate;
+	}
+}
+const latestUpdateDisplay =
+	latestTimestamp > 0 ? formatDateToYYYYMMDD(new Date(latestTimestamp)) : "—";
+
+const stats: {
+	label: string;
+	value: string;
+	icon: IconId;
+	title?: string;
+}[] = [
+	{
+		label: "文章手记",
+		value: `${posts.length} 篇`,
+		icon: "article",
+	},
+	{
+		label: "全站字数",
+		value: `${wordsDisplay} 字`,
+		icon: "note-pencil",
+		title: `共 ${totalWords.toLocaleString("zh-CN")} 字`,
+	},
+	{
+		label: "分类 / 标签",
+		value: `${categories.length} / ${tags.length}`,
+		icon: "tag",
+		title: `${categories.length} 个分类 · ${tags.length} 个标签`,
+	},
+	{
+		label: "最近更新",
+		value: latestUpdateDisplay,
+		icon: "clock",
+	},
+];
+---
+
+<SideWidget title="小窝档案" class={className} style={style}>
+	<div class="grid grid-cols-2 gap-2">
+		{
+			stats.map((item) => (
+				<SubCard padding="sm" class="!p-2.5 flex flex-col gap-1">
+					<div class="flex items-center gap-1 text-[0.72rem] text-50">
+						<UnnoriIcon
+							name={item.icon}
+							class="text-sm text-[var(--primary)]"
+						/>
+						<span class="truncate">{item.label}</span>
+					</div>
+					<div
+						class="text-sm font-bold text-90 font-mono truncate tabular-nums"
+						title={item.title}
+					>
+						{item.value}
+					</div>
+				</SubCard>
+			))
+		}
+	</div>
+</SideWidget>

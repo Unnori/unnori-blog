@@ -1,0 +1,23 @@
+---
+import { getIconPaths, type IconId } from "./icon-types";
+
+interface Props {
+	name: IconId;
+	class?: string;
+}
+
+const { name, class: className = "" } = Astro.props;
+const paths = getIconPaths(name);
+---
+
+<svg
+	xmlns="http://www.w3.org/2000/svg"
+	viewBox="0 0 256 256"
+	width="1em"
+	height="1em"
+	fill="currentColor"
+	aria-hidden="true"
+	class:list={["shrink-0", className]}
+>
+	{paths.map(([d, opacity]) => <path d={d} opacity={opacity} />)}
+</svg>

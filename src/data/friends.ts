@@ -28,6 +28,6 @@ export const mySiteCard = {
 	name: "云纪的小窝",
 	url: "https://blog.sqnori.com/",
 	avatar: "https://blog.sqnori.com/avatar.webp",
-	description: "做点有趣的小工具，也陪着桌宠一起探索世界 ✦",
+	description: "民科折腾党，写点桌宠扩展、开源小工具和踩坑笔记",
 	rss: "https://blog.sqnori.com/rss.xml",
 } as const;

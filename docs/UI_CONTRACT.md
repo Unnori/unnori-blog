@@ -31,7 +31,8 @@
 | :--- | :--- | :--- |
 | `SectionCard.astro` | 页面主区块 / 功能面板外壳 | `title`, `subtitle`, `badge`, `headingLevel` (`h1`\|`h2`\|`h3`), `accent`, `compact`, `slot="actions"` |
 | `SubCard.astro` | 内嵌卡片（友链、作品项、状态指标、工具卡片） | `href`, `external`, `interactive`, `padding` (`sm`\|`md`) |
-| `StatusPill.astro` | 语义状态胶囊（分类、版本、在线状态、标签） | `tone` (`primary`\|`sakura`\|`sky`\|`mint`\|`amber`\|`muted`), `mono`, `size` (`xs`\|`sm`) |
+| `StatusPill.astro` | 语义状态胶囊（分类、版本、在线状态、标签） | `tone` (`primary`\|`sakura`\|`sky`\|`mint`\|`amber`\|`muted`), `dot`, `mono`, `size` (`xs`\|`sm`) |
+| `UnnoriIcon.astro` / `.svelte` | 作坊统一双色矢量图标（源自 `unnori-icon-kit` Phosphor `duotone` + 自绘四角星） | `name` (`IconId`), `class` |
 | `EmptySlot.astro` | 空态 / 未配置 / 接口降级占位槽 | `title`, `description`, `stickerSrc`, `stickerAlt`, `icon`, 默认插槽 |
 | `SideWidget.astro` | 侧边栏可插拔小组件外壳（与分类/标签栏同节奏） | `title`, `badge` |
 | `ThemePicture.astro` | 明暗双版本远程 SVG/图片（响应站点手动切换 `html.dark`） | `lightSrc`, `darkSrc`, `alt`, `width`, `height`, `imgClass` |
