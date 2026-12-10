@@ -7,19 +7,34 @@ import {
 import { expressiveCodeConfig } from "@/config";
 import type { LIGHT_DARK_MODE } from "@/types/config";
 
+const LEGACY_DEFAULT_HUE = "265";
+const HUE_MIGRATION_KEY = "hue_v3_migrated";
+
 export function getDefaultHue(): number {
-	const fallback = "250";
+	const fallback = "352";
 	const configCarrier = document.getElementById("config-carrier");
 	return Number.parseInt(configCarrier?.dataset.hue || fallback, 10);
 }
 
 export function getHue(): number {
-	const stored = localStorage.getItem("hue");
+	let stored = localStorage.getItem("hue");
+	if (
+		stored === LEGACY_DEFAULT_HUE &&
+		!localStorage.getItem(HUE_MIGRATION_KEY)
+	) {
+		localStorage.removeItem("hue");
+		stored = null;
+	}
+	localStorage.setItem(HUE_MIGRATION_KEY, "1");
 	return stored ? Number.parseInt(stored, 10) : getDefaultHue();
 }
 
 export function setHue(hue: number): void {
-	localStorage.setItem("hue", String(hue));
+	if (hue === getDefaultHue()) {
+		localStorage.removeItem("hue");
+	} else {
+		localStorage.setItem("hue", String(hue));
+	}
 	const r = document.querySelector(":root") as HTMLElement;
 	if (!r) {
 		return;

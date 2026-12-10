@@ -129,8 +129,14 @@ const bannerOffset =
 					}
 			}
 
-			// Load the hue from local storage
-			const hue = localStorage.getItem('hue') || configHue;
+			// Load the hue from local storage (one-time migration from legacy default 265 -> 352)
+			let storedHue = localStorage.getItem('hue');
+			if (storedHue === '265' && !localStorage.getItem('hue_v3_migrated')) {
+				localStorage.removeItem('hue');
+				storedHue = null;
+			}
+			localStorage.setItem('hue_v3_migrated', '1');
+			const hue = storedHue || configHue;
 			document.documentElement.style.setProperty('--hue', hue);
 
 			// calculate the --banner-height-extend, which needs to be a multiple of 4 to avoid blurry text
