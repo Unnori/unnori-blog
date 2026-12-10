@@ -1,7 +1,7 @@
 ---
 title: "拆解 Gemini 消费端：上下文档位、隐式缓存与官方订阅通道实测"
 published: 2026-12-10T02:00:00+08:00
-updated: 2026-12-10T11:30:00+08:00
+updated: 2026-12-10T11:50:00+08:00
 description: "先理清 Google AI 四大生态的边界，再结合官方文档、社区 Issue 与 24.5 小时本地遥测，拆解 Gemini 消费端档位、隐式 KV-Cache 规律以及官方 30 天 Ultra 订阅试点与消费端条款差异。"
 tags: ["Gemini", "消费端研究", "KV Cache", "OAuth", "实测分析"]
 category: "技术调研"
@@ -184,7 +184,7 @@ Gemini 4 内部序列化顺序为 `thinking_level` 与内置工具、`tools`、`
 
 ### 2. 试点面向 7 款合作工具开闸，但一般第三方白名单依然关门
 
-随着 Logan 在 X 官宣以及 Google 官网指南上线，截至 **2027 年 1 月 9 日** 的这轮 **30 天试点** 对入选首批名单的 **Amp**、**fx**、**Hermes Agent**、**omp**、**OpenClaw**、**OpenCode** 与 **Pi** 共 7 款编码工具开放免排队接入；北京时间 12 月 10 日上午 10:04，OpenClaw 仓库维护者也在 [openclaw/openclaw#210913](https://github.com/openclaw/openclaw/issues/210913) 关闭了此前的 `403 access_denied` 阻塞工单，确认 Google 侧已向符合条件的 Ultra 账户放行。
+随着 Logan 在 X 官宣以及 Google 官网指南上线，截至 **2027 年 1 月 9 日** 的这轮 **30 天试点** 对入选首批名单的 **Amp**、**fx**、**Hermes Agent**、**omp**、**OpenClaw**、**OpenCode** 与 **Pi** 共 7 款编码工具开放免排队接入；北京时间 12 月 10 日上午 10:04，OpenClaw 仓库维护者也在 [openclaw/openclaw#210913](https://github.com/openclaw/openclaw/issues/210913) 关闭了此前的 `403 access_denied` 阻塞工单，确认 Google 侧已向符合条件的 Ultra 账户放行。我自己也刚刚下载安装了 OpenCode 客户端并用个人 **Google AI Ultra 5x** 账号实测，里面确实提供了订阅登录入口，授权后可以直接拉通模型对话与调用，不再被此前的测试白名单拦下。
 
 不过对于不在这 7 款名单里的个人桌面端与自建项目，局面并没有放开：Google 官方人员 `Payal_Sharma2` 于 12 月 8 日在 [开发者论坛 #208483](https://discuss.ai.google.dev/t/requesting-oauth-client-authorization-for-generative-language-peruserquota-ideal-windows-desktop-ide/208483) 明确表示不开放自助审批，[论坛 #209101](https://discuss.ai.google.dev/t/requesting-oauth-client-authorization-for-generative-language-peruserquota-personal-gemini-client/209101) 实测未授权 Client ID 调 `createPerUserQuota` 仍会报 `404 “Method not found”`。Google 新发布的官方试点指南更明确写死：禁止在未列入名单的应用、非官方插件或代理里使用该权限，违者可能被永久收回该功能权限；同时不得跨端借用 Antigravity 令牌。另外 `https://aistudio.google.com/docs/connect-with-gemini` 目前仍返回 404，[Gemini API 更新日志](https://ai.google.dev/gemini-api/docs/changelog) 截至 12 月 8 日尚未录入该条。
 
@@ -217,18 +217,34 @@ Gemini 4 内部序列化顺序为 `thinking_level` 与内置工具、`tools`、`
 
 </details>
 
-### 3. 仅限个人 Ultra 独立订户或家庭付费主账号，余量表仍在路上
+### 3. Ultra 5x 与 20x 均可用，配额属于独立于既有三池的第四个共享月池
 
-新版官方试点文档把订阅资格与配额池界线进一步写实了。一方面，Google 明确这一 30 天试点提供的是**额外划出的第三方共享月度额度**，7 款合作应用和 Gemini 4 Hydrogen、Neon、Carbon、3.5 Flash-Lite 共用一个共享池，用光后只能切回 Gemini API Key，但**不会消耗 Gemini App、AI Studio 或 Antigravity 的既有额度**；官方同时也强调重度日常编码的主力阵地依然是拥有最高周限额的 **Google Antigravity**。
+新版官方试点文档把订阅资格与配额池界线进一步写实了。首先在档位资格上，根据 [Google AI 订阅官方说明页](https://gemini.google/subscriptions/)，个人 Ultra 分为每月 99.99 美元的 `Google AI Ultra 5x` 与每月 199.99 美元的 `Google AI Ultra 20x` 两档，而新上线的试点指南仅要求个人 `@gmail.com` 账号下拥有有效 `Google AI Ultra` 独立订户或家庭组付费管理员资格，并未把入门档的 `5x` 挡在门外。这次我拿自己的 `Ultra 5x` 账号在 OpenCode 上直接登通并跑出正常响应，也实证了本轮试点面向全档个人 Ultra 开放，并非只有 20x 档才有权使用；至于 `5x` 与 `20x` 在这套第三方通道里的实际额度池是否同池等量或按档缩放，Google 目前尚未公布具体数字，我接下来也会开始高强度持续调用这组 Ultra 5x 配额，等摸清真实耐久度后再补充实测记录。另一方面，排除门槛依然明确：`Google AI Pro`、`Plus`、`Google Family` 家庭组里的非付费共享成员以及 `Workspace`、`Education`、`Google AI Ultra for Business` 账号全部不在试点名单内，同时新文档确认目前依然没有余量查询表，`A usage meter is coming soon`。
 
-另一方面，门槛依然死卡并有更细的排除条款：不仅 `Google AI Pro` 与 `Plus` 被排除，`Google Family` 家庭组里的非付费共享成员以及 `Workspace`、`Education`、`Google AI Ultra for Business` 账号全部不在试点支持名单内；同时新文档确认目前依然**没有余量查询表**，`A usage meter is coming soon`，只有等后续上线。
+其次是不少朋友关心的配额池归属问题：这笔试点额度到底是不是独立于原有体系之外的第四个池子。前文第 1 节已经梳理过，Ultra 订户原本名下对应三个各自结算的配额池，分别是消费端 `Gemini Apps`、`Google AI Studio` 以及作为主力高周限额编程平台的 **Google Antigravity**。对照官方试点指南与 Google DeepMind 公告的原文措辞来看，Google 反复将这次试点配额定义为 `added monthly allowance`、`separate monthly allowance` 与 `one shared monthly third-party quota allowance`，并且明文承诺对 Gemini App、Google AI Studio 和 Antigravity 的既有额度做到 `zero impact` 与 `without touching your core Google AI limits`。从这一整组并列且排他的官方表述可以直接推断：这次试点划出来的确实是一笔**独立于既有三个池子之外的第 4 个月度配额池**。在 OpenCode 或 Hermes 里把这第 4 个池子用到限流时，消费端网页、AI Studio 与 Antigravity 的原有配额都不会被连带扣减；不过反过来，第 4 个池子内部并没有按工具分仓，Amp、fx、Hermes Agent、omp、OpenClaw、OpenCode、Pi 这 7 款工具以及 `Hydrogen`、`Neon`、`Carbon`、`3.5 Flash-Lite` 全部试点模型都共用这一份月度第三方共享池，用光后只能改接 Gemini API Key，官方同时也明确重度日常编程的主力依然留给周限额更高的 Google Antigravity。
 
 <details>
-<summary>展开查看官方试点资格、独立配额与余量状态原文及译文</summary>
+<summary>展开查看官方试点资格、独立第 4 配额池与余量状态原文及译文</summary>
 
 > Connecting an eligible third-party app requires a personal Google AI Ultra subscription on a personal Google Account (`@gmail.com`) held directly by the individual subscriber or the paying family plan manager. Shared Google Family group plans are not eligible during the pilot.
 
 译文：连接合规第三方应用需要由个人订户本人或家庭组付费管理员名下的个人 `@gmail.com` Google 账号持有有效 Google AI Ultra 订阅；试点期间共享的 Google Family 家庭组成员不具备资格。
+
+> For heavy, everyday coding, Google Antigravity remains the primary home for your Google AI Ultra plan, with our highest weekly usage limits and deepest Gemini 4 integration. During this pilot, you receive an added monthly allowance so you can try Gemini 4 models in eligible third-party coding agents without touching your core Google AI limits.
+
+译文：面对高强度的日常编码场景，Google Antigravity 依然是 Google AI Ultra 订阅的核心阵地，拥有最高的每周使用限额与最深度的 Gemini 4 集成；而在本次试点期间，你会获得一笔额外增加的月度额度，用于在不触动核心 Google AI 既有额度的前提下在合规第三方编码 Agent 中体验 Gemini 4 模型。
+
+> Ultra subscribers receive a separate monthly allowance to try our latest Gemini 4 models in eligible apps — with no impact on existing usage limits in Google Antigravity, the Gemini app, or Google AI Studio.
+
+译文：摘自 Google DeepMind 官方博客公告：Ultra 订阅用户将获得一笔独立划出的月度额度，用于在合规应用中体验最新的 Gemini 4 模型，对 Google Antigravity、Gemini 应用或 Google AI Studio 的现有使用限额没有影响。
+
+> **One shared pool across eligible apps and models**: All available models and connected eligible apps draw from one shared monthly third-party quota allowance.
+
+译文：合规应用与模型共用单一共享池，所有可用模型与已连接的合规应用均从同一份月度第三方配额额度中扣减。
+
+> No. Usage in eligible third-party apps draws from an added monthly allowance shared across Amp, fx from Vercel, Hermes Agent, omp, OpenClaw, OpenCode, and Pi. Hitting a limit in an eligible app has zero impact on your existing usage limits in the Gemini app, Google AI Studio, or Google Antigravity.
+
+译文：针对“第三方应用用量是否计入 Gemini 应用、Google AI Studio 或 Google Antigravity 限额”的官方问答：不会计入，在合规第三方应用中的用量是从一笔额外增加的月度额度中扣除，该额度在 Amp、Vercel 出品的 fx、Hermes Agent、omp、OpenClaw、OpenCode 与 Pi 之间共享，在合规应用中触及上限对 Gemini 应用、Google AI Studio 或 Google Antigravity 的既有使用限额没有任何影响。
 
 > A usage meter is coming soon. All available models and connected eligible apps share one monthly third-party quota allowance. If you use up your allowance, connect a Gemini API key at any time to continue.
 
@@ -302,18 +318,18 @@ Google 新上线的试点说明页亲自证实了这一点：无论你是不是�
 
 | 对比维度 | 官方 Paid Tier API Key | 官方 30 天 Ultra 试点 `peruserquota` | 消费端官方途径 `Gemini Apps` 与 `Antigravity` | 消费端非官方网关接入 |
 | :--- | :--- | :--- | :--- | :--- |
-| 订阅门槛与周期 | GCP 绑有效结算账号 | 仅个人 Ultra 独立订户与付费家庭主号，试点至 2027-01-09 | Free 到 Ultra 个人及合规商业账号 | Free 到 Ultra |
+| 订阅门槛与周期 | GCP 绑有效结算账号 | 个人 Ultra 含 5x 与 20x 独立订户及家庭付费主号，试点至 2027-01-09 | Free 到 Ultra 个人及合规商业账号 | Free 到 Ultra |
 | 是否默认训练模型 | 否，走 GCP Paid 条款 | 是，强制 `Unpaid Services` 且无关闭开关 | 默认开启，但设置里可关闭训练或用临时会话 | 本网关 Robin 模式默认开启 `temporaryChat`，按消费端规则对应无痕不入训练集 |
 | 关训练后的留存与审阅 | 按 GCP 付费与可选 ZDR 策略 | 无法关闭，官方明文警告勿传机密代码 | 仍留存约 2 个月，人工审阅片段剥离留存最长 3 年 | 依消费端规则仍保留约 2 个月及安全抽审，另加非官方协议风险 |
-| 配额可观测与独立性 | 控制台与响应头可查 | 额外独立月池不占 Antigravity 或网页端，余量表即将上线，7 天重登加本机绑定 | 官方周期动态限额 | 可统计分档百分比，但接口易变 |
+| 配额可观测与独立性 | 控制台与响应头可查 | 独立于消费端、AIS 与反重力的第 4 个共享月池，余量表即将上线，7 天重登加本机绑定 | 官方周期动态限额 | 可统计分档百分比，但接口易变 |
 | 合规与可用状态 | 开放支持第三方开发者 | 已向 7 款合作编码工具开闸，未开大众自助白名单且严禁非名单代理 | 仅限官方客户端使用 | 存在限流、协议失效及违规停权风险 |
 
 具体到我们自己的 `cortico-provider-gemini-gateway`，代码在 `robin` 预设与默认参数里都打开了 `temporaryChat: true`，会在消费端请求载荷里写入 `field 31 = 1` 无痕标记，只有切到官方 API Key 模式才会置为 `false`。按照 Google 官方现行消费端规则，带无痕临时标记的对话不写入历史列表，也不用于训练生成式 AI 模型；因此在“避免默认拿去喂训练集”这一点上，这套默认开启无痕的消费端网关确实比强制锁定 `Unpaid Services` 的官方 30 天试点更保守。
 
 但这里依然要把两道事实边界讲实：第一，不入训练集不等于零留存或无人抽审，按照 Google 官方隐私说明，无痕对话仍会在账号下保留大约两个月用于响应与安全防护，经安全机制抽中的片段脱离账号后最长仍可留存 3 年；第二，网关走的是非官方消费端协议，服务端如何对待第三方发出的无痕位缺少正式 API 合同担保，也不像绑定结算账号的 Paid Tier API Key 那样受 GCP 商业条款或 ZDR 约束。所以把这套默认无痕网关用于日常使用并不在默认训练池里，但碰到密钥、核心商业代码或强保密场景，仍然应该切回带结算账号的 Paid Tier API Key；至于代码层后续只需先为 DPoP 与 `createPerUserQuota` 预留接口，等官方真的在 1 月 9 日试点结束后向普通开发者放开申请再做可选扩展即可。
 
-:::important[第六节重点结论：30 天试点已向 7 款工具放行，但未开一般开发者且仍套免费隐私条款]
-Google 刚刚官宣并放开了面向 Amp、fx、Hermes Agent、omp、OpenClaw、OpenCode 和 Pi 的 30 天 Ultra 订阅试点，且单独配额不占用 Antigravity 与网页端；但非名单工具与代理仍属明文禁区，家庭组共享成员、Pro 订户与企业账号均被排除，余量表尚待上线，数据也依然强制适用不可关闭训练的 `Unpaid Services`。相比之下，我们的网关在消费端默认开启 `temporaryChat: true` 按官方无痕规则可避开模型训练，但仍有约两月基础留存以及非官方接入风险，关键隐私工作流仍应使用绑定结算账号的付费 API。
+:::important[第六节重点结论：Ultra 5x 与 20x 均可用并单开第 4 共享月池，但未开一般开发者且仍套免费隐私条款]
+Google 已经向 Amp、fx、Hermes Agent、omp、OpenClaw、OpenCode 和 Pi 放开 30 天 Ultra 订阅试点，且结合官方表述与我们在 OpenCode 上的实测，个人 Ultra 5x 与 20x 均可接入，配额也构成独立于消费端、AI Studio 和 Antigravity 之外的第 4 个共享月度池。不过非名单工具与代理仍属明文禁区，家庭组共享成员、Pro 订户与企业账号均被排除，余量表及 5x 与 20x 是否存在容量差异有待后续实测补齐，数据也依然强制适用不可关闭训练的 `Unpaid Services`。相比之下，我们的网关在消费端默认开启 `temporaryChat: true` 按官方无痕规则可避开模型训练，但仍有约两月基础留存以及非官方接入风险，关键隐私工作流仍应使用绑定结算账号的付费 API。
 :::
 
 ## 七、写到最后
