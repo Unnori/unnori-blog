@@ -122,6 +122,36 @@
 
     }
 
+    details:not(.expressive-code details) {
+        @apply my-4 rounded-[var(--radius-medium)] border border-[var(--surface-border)] bg-[var(--surface-subtle)] px-4 py-2.5 transition-colors;
+
+        & > summary {
+            @apply cursor-pointer select-none font-medium text-[var(--primary)] list-none flex items-center gap-2;
+
+            &::-webkit-details-marker {
+                display: none;
+            }
+
+            &::before {
+                content: "▸";
+                @apply inline-block text-sm transition-transform duration-150;
+            }
+        }
+
+        &[open] > summary {
+            @apply mb-3 pb-2 border-b border-dashed border-[var(--line-divider)];
+
+            &::before {
+                transform: rotate(90deg);
+            }
+        }
+
+        & blockquote {
+            background: var(--card-bg);
+            @apply my-3;
+        }
+    }
+
     .katex-display-container {
         max-width: 100%;
         overflow-x: auto;

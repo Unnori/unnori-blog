@@ -1,7 +1,8 @@
 ---
 title: "拆解 Gemini 消费端：上下文档位、隐式缓存与官方订阅通道实测"
 published: 2026-12-10T02:00:00+08:00
-description: "先理清 Google AI 四大生态的边界，再结合官方文档、社区 Issue 与 24.5 小时本地遥测，拆解 Gemini 消费端档位、隐式 KV-Cache 规律以及新出的官方 OAuth 订阅接口限制。"
+updated: 2026-12-10T11:30:00+08:00
+description: "先理清 Google AI 四大生态的边界，再结合官方文档、社区 Issue 与 24.5 小时本地遥测，拆解 Gemini 消费端档位、隐式 KV-Cache 规律以及官方 30 天 Ultra 订阅试点与消费端条款差异。"
 tags: ["Gemini", "消费端研究", "KV Cache", "OAuth", "实测分析"]
 category: "技术调研"
 draft: false
@@ -152,15 +153,20 @@ Gemini 4 内部序列化顺序为 `thinking_level` 与内置工具、`tools`、`
 围绕游标收齐做动态宽限即可避开流尾竞态；一旦遇截断、格式非确定修复或账号切换，直接销毁游标重建能避免把长期记忆锁死在易变的消费端状态里。
 :::
 
-## 六、官方订阅通道对比：Hermes Connect with Gemini 实测限制与条款对照
+## 六、官方订阅试点对比：30 天 Ultra 直连试点与条款对照
 
-最近社区热议的 Nous Research 官方插件库新上架的 Hermes `google` 插件，支持免 API Key 直接浏览器登录 Google 账号跑 Gemini 4，看起来与本地桌面网关的 OAuth 分流目标接近。不过逐份核对完官方源码、开发者论坛与条款原文后，能看到它当前的限制比预期严得多。
+最近社区讨论最多的 Nous Research 官方 Hermes `google` 插件与 OpenClaw 订阅直连，在本篇初稿刚写完几个小时后迎来了 Google 官方正式定调。就在北京时间 12 月 9 日傍晚插件刚露头时，官方跳转页还在报 404，大量 Ultra 用户也还被 OAuth Testing 模式拦截在 `403 access_denied` 门外；到了北京时间 12 月 10 日清晨 06:30 也就是 UTC `2026-12-09T22:30`，Google DeepMind 在官方博客发布了 [Try your Google AI Ultra plan in eligible coding agents](https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/)，原本 404 的 `https://ai.dev/connect` 目标页 [Use your Google AI Ultra plan in eligible coding agents](https://aistudio.google.com/docs/google-ai-plan-in-other-apps) 同步上线，Google AI Studio 团队核心成员 Logan Kilpatrick 也在 X 账号 `@OfficialLoganK` 上宣布开启为期 **30 天的试点项目**，有效期至 **2027 年 1 月 9 日**。
+
+新公告一出，之前遗留的几个悬念基本落了地：白名单那几款合作工具已经解除公开测试拦截，但此前查出来的几项硬限制非但仍在，新文档还把非官方工具的禁令写得更明晰。下文中的完整官方条款原文与中文译文均已收入折叠栏，需要核查原字句时可直接点击展开。
 
 ### 1. 正统官方协议与本机 ES256 DPoP 硬约束
 
 根据 [NousResearch/hermes-official-plugins/google](https://github.com/NousResearch/hermes-official-plugins/tree/main/google) 源码，其请求 Desktop OAuth 2.0 权限 `https://www.googleapis.com/auth/generative-language.peruserquota` 与 PKCE，推理端走原生无状态 `v1beta/interactions:createPerUserQuota`，固定 `store: false`、上下文 `1,048,576` tokens、单次输出上限 `65,536` tokens。
 
-登录换票必须为每台设备生成 RFC 9449 ES256 P-256 密钥对，`DPoP` 签名头只挂在 `POST https://oauth2.googleapis.com/token` 上并在推理时被插件主动剥除；refresh token 硬设定为 `604_800` 秒有效期。摘自 [Hermes Google Gemini 官方指南](https://hermesagent.com/docs/guides/google-gemini) 原文：
+登录换票必须为每台设备生成 RFC 9449 ES256 P-256 密钥对，`DPoP` 签名头只挂在 `POST https://oauth2.googleapis.com/token` 上并在推理时被插件主动剥除；refresh token 硬设定为 `604_800` 秒有效期即 7 天过期无静默续期，且 Google 新文档同样要求设备开启 NTP 自动对时。接口本身支持 `4,096` tokens 起的隐式前缀缓存，但 Google Search 联网搜索、服务端 Deep Research、File Search、生图与语音合成都不支持。
+
+<details>
+<summary>展开查看插件官方指南原文与译文：7 天重登、设备绑定与能力边界</summary>
 
 > Google AI Ultra plan sign-in grants expire 7 days after sign-in with no silent renewal.
 
@@ -170,61 +176,85 @@ Gemini 4 内部序列化顺序为 `thinking_level` 与内置工具、`tools`、`
 
 译文：不要在笔记本上完成登录后用 scp 或直接拷贝的方式把凭据文件复制到远程虚拟机。登录凭据已与完成注册的那台设备进行了密码学绑定，从另一台机器复制过去的凭据会被 Google 拒绝。
 
-同一文档也明确了该接口支持 `4,096` tokens 起的隐式前缀缓存，但不提供 Google Search 联网搜索、服务端 Deep Research、File Search、生图与语音合成：
-
 > Supports stateless streaming tool loops, signed reasoning step replay, inline multimodal inputs (images, PDFs, audio, and video), server-side code_execution and url_context, and automatic implicit prefix caching starting at 4,096 tokens. Features not supported on per-user quota (Google Search grounding, server-side Deep Research, File Search, image generation, and TTS) require a Gemini API key.
 
 译文：支持无状态流式工具循环、签名推理步骤回放、内联多模态输入含图像与 PDF 音视频、服务端 `code_execution` 与 `url_context`，以及从 4,096 tokens 起算的自动隐式前缀缓存。`per-user quota` 通路不支持的功能含 Google Search 联网搜索、服务端 Deep Research、File Search、图像生成与语音合成，这些功能仍需使用 Gemini API Key。
 
-### 2. 白名单未对大众开放，先导项目也卡在 Testing
+</details>
 
-从代码上看，127.0.0.1 回环 OAuth 加 PKCE 只需补上 DPoP 与 Interactions 转换层即可对齐，真正卡住第三方接入的是官方审批门槛。截至 2026 年 12 月 10 日，`https://ai.dev/connect` 重定向到的 `https://aistudio.google.com/docs/google-ai-plan-in-other-apps` 以及 `https://aistudio.google.com/docs/connect-with-gemini` 均返回公开 404，[Gemini API 更新日志](https://ai.google.dev/gemini-api/docs/changelog) 到 12 月 8 日也尚无公开条目。
+### 2. 试点面向 7 款合作工具开闸，但一般第三方白名单依然关门
 
-在 Google 官方开发者论坛 [Native Desktop IDE 申请帖](https://discuss.ai.google.dev/t/requesting-oauth-client-authorization-for-generative-language-peruserquota-ideal-windows-desktop-ide/208483) 中，Google 官方人员 `Payal_Sharma2` 于 2026 年 12 月 8 日明确答复暂不开放自助接入：
+随着 Logan 在 X 官宣以及 Google 官网指南上线，截至 **2027 年 1 月 9 日** 的这轮 **30 天试点** 对入选首批名单的 **Amp**、**fx**、**Hermes Agent**、**omp**、**OpenClaw**、**OpenCode** 与 **Pi** 共 7 款编码工具开放免排队接入；北京时间 12 月 10 日上午 10:04，OpenClaw 仓库维护者也在 [openclaw/openclaw#210913](https://github.com/openclaw/openclaw/issues/210913) 关闭了此前的 `403 access_denied` 阻塞工单，确认 Google 侧已向符合条件的 Ultra 账户放行。
+
+不过对于不在这 7 款名单里的个人桌面端与自建项目，局面并没有放开：Google 官方人员 `Payal_Sharma2` 于 12 月 8 日在 [开发者论坛 #208483](https://discuss.ai.google.dev/t/requesting-oauth-client-authorization-for-generative-language-peruserquota-ideal-windows-desktop-ide/208483) 明确表示不开放自助审批，[论坛 #209101](https://discuss.ai.google.dev/t/requesting-oauth-client-authorization-for-generative-language-peruserquota-personal-gemini-client/209101) 实测未授权 Client ID 调 `createPerUserQuota` 仍会报 `404 “Method not found”`。Google 新发布的官方试点指南更明确写死：禁止在未列入名单的应用、非官方插件或代理里使用该权限，违者可能被永久收回该功能权限；同时不得跨端借用 Antigravity 令牌。另外 `https://aistudio.google.com/docs/connect-with-gemini` 目前仍返回 404，[Gemini API 更新日志](https://ai.google.dev/gemini-api/docs/changelog) 截至 12 月 8 日尚未录入该条。
+
+<details>
+<summary>展开查看 Google 官方试点指南、开发者论坛与 GitHub Issue 原文及译文</summary>
+
+> Use your personal Google AI Ultra plan to access Gemini 4 models inside eligible third-party coding tools and agents. During this fixed 30-day pilot (through January 9, 2027), Ultra subscribers receive an added monthly allowance with zero impact on existing usage limits in the Gemini app, Google AI Studio, or Google Antigravity.
+
+译文：使用个人 Google AI Ultra 订阅即可在符合条件的第三方编码工具和 Agent 中调用 Gemini 4 模型。在这场固定 30 天试点期间截至 2027 年 1 月 9 日，Ultra 订阅用户将获得一笔额外月度额度，且对 Gemini 应用、Google AI Studio 和 Google Antigravity 现有额度没有影响。
+
+> No. Only connect your Google AI Ultra plan to the officially listed eligible apps on this page (Amp, fx from Vercel, Hermes Agent, omp, OpenClaw, OpenCode, and Pi). Using unlisted apps, unofficial plugins, or proxies violates our Terms of Service and may result in permanent loss of access to this feature. For any other coding tool, connect a Gemini API key.
+
+译文：不支持。只可在该页面官方列出的合规应用中连接个人 Google AI Ultra 订阅，即 Amp、Vercel 出品的 fx、Hermes Agent、omp、OpenClaw、OpenCode 和 Pi。在未列出的应用、非官方插件或代理中使用该通路违反服务条款，可能导致永久失去该功能使用权限；其他编码工具请连接 Gemini API Key。
 
 > Self-serve OAuth client allowlisting for generative-language.peruserquota and v1beta/interactions:createPerUserQuota is not publicly available for general third-party app onboarding.
 
 译文：面向 `generative-language.peruserquota` 与 `v1beta/interactions:createPerUserQuota` 的自助 OAuth 客户端白名单目前并未面向一般第三方应用接入公开开放。
 
-另一则论坛帖 [Personal Gemini Client 申请帖](https://discuss.ai.google.dev/t/requesting-oauth-client-authorization-for-generative-language-peruserquota-personal-gemini-client/209101) 实测未白名单 Client ID 调 `createPerUserQuota` 直接报 `404 “Method not found”`；2026 年 12 月 9 日论坛贡献者 `Rebbanpalli_Naveen` 也再次提醒不可借用其他客户端凭据：
-
 > Under the Google Antigravity Additional Terms of Service, third-party clients cannot use Antigravity consumer OAuth credentials or proxy Antigravity model endpoints.
 
 译文：根据 Google Antigravity 附加服务条款，第三方客户端不得使用 Antigravity 消费端 OAuth 凭据，也不得将 Antigravity 模型端点用作代理后端。
 
-目前连首批接入序列的 Hermes 与 OpenClaw 仍受限于 OAuth Testing 状态，[NousResearch/hermes-agent#166172](https://github.com/NousResearch/hermes-agent/issues/166172) 与 [openclaw/openclaw#210913](https://github.com/openclaw/openclaw/issues/210913) 均有大量 Ultra 订阅用户遇 `403 access_denied`：
+> Google AI Ultra plan sign-in is now live for eligible Google AI Ultra accounts. The tester-only restriction behind `Error 403: access_denied` no longer applies, and no OpenClaw update is needed to sign in.
 
-> Access blocked: Hermes Agent has not completed the Google verification process
->
-> Hermes Agent has not completed the Google verification process. The app is currently being tested, and can only be accessed by developer-approved testers. If you think you should have access, contact the developer.
->
-> Error 403: access_denied
-
-译文：访问被阻止：Hermes Agent 尚未完成 Google 验证流程。该应用目前处于测试阶段，仅限开发者批准的测试人员访问。如果您认为自己应当拥有访问权限，请联系开发者。错误码 403：`access_denied`。
+译文：Google AI Ultra 订阅登录现已向符合条件的用户正式开放，此前触发 `Error 403: access_denied` 的仅限测试人员限制已解除，无需更新 OpenClaw 即可直接登录。
 
 > Google AI Ultra sign-in isn't open for general availability yet — we'll announce when it's available for everyone. Closing this in the meantime.
 
-译文：Google AI Ultra 登录功能尚未向所有用户全面开放，待全面开放时我们会另行公告，在此期间先关闭该 Issue。
+译文：来自此前 12 月 8 日 [NousResearch/hermes-agent#166172](https://github.com/NousResearch/hermes-agent/issues/166172) 试点放开前的历史记录：Google AI Ultra 登录功能尚未向所有用户全面开放，待全面开放时我们会另行公告，在此期间先关闭该 Issue。
 
-### 3. 死卡 Ultra 订阅且无余量查询接口
+</details>
 
-消费端接口至少同时覆盖 Pro 与 Ultra 并可读取分档百分比，而 [Hermes 官方文档](https://hermesagent.com/docs/guides/google-gemini) 明确该通道仅认 Ultra、屏蔽 Pro，且不支持预先查询剩余额度：
+### 3. 仅限个人 Ultra 独立订户或家庭付费主账号，余量表仍在路上
+
+新版官方试点文档把订阅资格与配额池界线进一步写实了。一方面，Google 明确这一 30 天试点提供的是**额外划出的第三方共享月度额度**，7 款合作应用和 Gemini 4 Hydrogen、Neon、Carbon、3.5 Flash-Lite 共用一个共享池，用光后只能切回 Gemini API Key，但**不会消耗 Gemini App、AI Studio 或 Antigravity 的既有额度**；官方同时也强调重度日常编码的主力阵地依然是拥有最高周限额的 **Google Antigravity**。
+
+另一方面，门槛依然死卡并有更细的排除条款：不仅 `Google AI Pro` 与 `Plus` 被排除，`Google Family` 家庭组里的非付费共享成员以及 `Workspace`、`Education`、`Google AI Ultra for Business` 账号全部不在试点支持名单内；同时新文档确认目前依然**没有余量查询表**，`A usage meter is coming soon`，只有等后续上线。
+
+<details>
+<summary>展开查看官方试点资格、独立配额与余量状态原文及译文</summary>
+
+> Connecting an eligible third-party app requires a personal Google AI Ultra subscription on a personal Google Account (`@gmail.com`) held directly by the individual subscriber or the paying family plan manager. Shared Google Family group plans are not eligible during the pilot.
+
+译文：连接合规第三方应用需要由个人订户本人或家庭组付费管理员名下的个人 `@gmail.com` Google 账号持有有效 Google AI Ultra 订阅；试点期间共享的 Google Family 家庭组成员不具备资格。
+
+> A usage meter is coming soon. All available models and connected eligible apps share one monthly third-party quota allowance. If you use up your allowance, connect a Gemini API key at any time to continue.
+
+译文：用量指示表即将推出。所有可用模型与已连接的合规应用共享同一份月度第三方配额额度；用尽后可随时改接 Gemini API Key 继续使用。
 
 > An active Google AI Ultra subscription on a personal Google Account (view Google AI plans). Non-Ultra subscriptions (such as Google AI Pro) are not eligible for plan sign-in.
 
 译文：个人 Google 账号上需拥有处于有效期的 Google AI Ultra 订阅。非 Ultra 订阅例如 Google AI Pro 不具备使用该方案登录的资格。
 
-> Remaining allowance cannot be queried ahead of time (there is no quota fuel gauge); limits surface when the shared monthly pool returns HTTP 429.
-
-译文：无法提前查询剩余额度，也就是说没有额度余量指示表；只有当共享月度配额池返回 HTTP 429 时，上限触发状态才会显现出来。
-
 > A fork's own client will not receive Google AI Ultra plan access unless Google approves it
 
 译文：除非获得 Google 批准，否则分支或衍生项目自建的客户端不会拿到 Google AI Ultra 订阅接入权限。
 
-### 4. 付费 Ultra 走该通路依然适用免费服务数据条款
+</details>
 
-从 Effective March 23, 2026 的 [Gemini API Additional Terms of Service](https://ai.google.dev/gemini-api/terms#unpaid-services) 原文看，Gemini API 划分 `Unpaid Services` 与 `Paid Services` 的唯一门槛是是否挂载有效 Cloud Billing 结算账号的 Google Cloud Project，与是否购买消费级 Ultra 订阅无关：
+### 4. 即使官宣落地 30 天试点，数据依然按免费服务条款处理
+
+Google 新上线的试点说明页亲自证实了这一点：无论你是不是每月付费订阅的 Ultra 用户，通过这 7 款试点工具发出的请求在数据隐私上全部遵循 `Gemini API Additional Terms of Service` 里的 **`Unpaid Services`**，提示词、代码上下文与工具调用可能被记录用于产品和模型改进并由人工审阅，官方明文要求不得用来传输涉密或受监管企业代码；想要商用数据保护，仍必须换回关联 Google Cloud Billing 的付费 API Key。不过同时官方也划清了授权边界：该 OAuth 连接仅授予推理权限，不会读取 Gmail、Google Drive、Gemini 网页对话或 Cloud Billing 数据。
+
+<details>
+<summary>展开查看官方试点数据条款与 Unpaid / Paid Services 条款原文及译文</summary>
+
+> *   **Data terms**: Requests made with your Google AI Ultra plan in eligible third-party apps follow the [Gemini API Additional Terms of Service for Unpaid Services](https://aistudio.google.com/docs/terms#unpaid-services). Prompts, code context, tool calls, and responses may be logged and used to improve and develop Google products and models.
+> *   **Commercial data governance**: Do not send confidential or regulated enterprise code using a personal Google AI Ultra plan. Connect a paid [Gemini API key](https://aistudio.google.com/apikey) backed by Google Cloud Billing under the [Paid Services terms](https://aistudio.google.com/docs/terms#paid-services) instead.
+
+译文：数据条款方面，在合规第三方应用里通过 Google AI Ultra 订阅发出的请求适用 `Gemini API` 的 `Unpaid Services` 附加服务条款，提示词、代码上下文、工具调用和回复可能会被记录并用于改进与开发 Google 产品及模型。商业数据治理方面，切勿通过个人 Google AI Ultra 订阅发送机密或受监管的企业代码，请改用关联 Google Cloud 结算账号并适用 `Paid Services` 条款的付费 Gemini API Key。
 
 > Any Services that are offered free of charge like direct interactions with Google AI Studio or unpaid quota in Gemini API are unpaid Services (the "**Unpaid Services**").
 >
@@ -232,19 +262,20 @@ Gemini 4 内部序列化顺序为 `thinking_level` 与内置工具、`tools`、`
 >
 > To help with quality and improve our products, human reviewers may read,annotate, and process your API input and output. Google takes steps to protect your privacy as part of this process. This includes disconnecting this data from your Google Account, API key, and Cloud project before reviewers see or annotate it. **Do not submit sensitive, confidential, or personal information to the Unpaid Services.**
 
-译文：任何免费提供的服务例如直接使用 Google AI Studio 或 Gemini API 中的免费额度都属于未付费服务，简称“Unpaid Services”。当你使用 Unpaid Services 时，Google 会遵循隐私政策，使用你提交给服务的内容及生成的回复，来提供、改进并开发 Google 产品、服务及机器学习技术，这同样包括 Google 的企业级特性、产品与服务。为保障质量与改进产品，人工审核员可能会阅读、标注并处理你的 API 输入与输出；Google 会在这一流程中采取隐私保护措施，包括在审核员看到或标注数据前将这部分数据与你的 Google 账号、API Key 及 Cloud 项目解除关联。切勿向 Unpaid Services 提交敏感、机密或个人信息。
+译文：摘自 Effective March 23, 2026 版 [Gemini API Additional Terms of Service](https://ai.google.dev/gemini-api/terms#unpaid-services)：任何免费提供的服务例如直接使用 Google AI Studio 或 Gemini API 中的免费额度都属于未付费服务，简称“Unpaid Services”。当你使用 Unpaid Services 时，Google 会遵循隐私政策，使用你提交给服务的内容及生成的回复，来提供、改进并开发 Google 产品、服务及机器学习技术，这同样包括 Google 的企业级特性、产品与服务。为保障质量与改进产品，人工审核员可能会阅读、标注并处理你的 API 输入与输出；Google 会在这一流程中采取隐私保护措施，包括在审核员看到或标注数据前将这部分数据与你的 Google 账号、API Key 及 Cloud 项目解除关联。切勿向 Unpaid Services 提交敏感、机密或个人信息。
 
 > Your access to Gemini API is a "Paid Service" only when accessing the API through a Cloud Project associated with an active billing account.
 
 译文：仅当你通过已关联有效结算账号的 Cloud 项目访问 Gemini API 时，你对 Gemini API 的访问才属于“Paid Service”。
 
-Hermes 官方指南顶部表格也同样注明，通过 Ultra 订阅登录发送的 prompts、code context、tool calls 与 outputs 适用 Gemini API Unpaid Services Terms，不具备 Zero Data Retention。
+</details>
 
 ### 5. 与我们日常消费端通道的条款对照
 
-不少人只知道 `Connect with Gemini` 走了 `Unpaid Services`，却不清楚消费端本身的数据条款处于什么位置。核对 [Gemini Apps Privacy Hub](https://support.google.com/gemini/answer/13594961?hl=en) 与 [Google Antigravity Additional Terms of Service](https://antigravity.google/terms/) 可知：消费端个人账号默认同样会把对话用于模型改进与人工抽审，区别在于消费端网页、App 与 Antigravity 官网明文留出了关闭训练与无痕会话开关，而 `peruserquota` 划入 `Unpaid Services` 后没有提供对应开关。
+不少人只知道 30 天官方试点走了 `Unpaid Services`，却不清楚消费端本身的数据条款处于什么位置。核对 [Gemini Apps Privacy Hub](https://support.google.com/gemini/answer/13594961?hl=en) 与 [Google Antigravity Additional Terms of Service](https://antigravity.google/terms/) 可知：消费端个人账号默认同样会把对话用于模型改进与人工抽审，区别在于消费端网页、App 与 Antigravity 官网明文留出了关闭训练与无痕会话开关，而官方 30 天试点划入 `Unpaid Services` 后没有提供对应开关。以下折叠栏附上了两份条款的对应原文；下文表格则直接汇总四条通道的现实差异。
 
-在 [Gemini Apps Privacy Hub](https://support.google.com/gemini/answer/13594961?hl=en) 中，关闭聊天内容训练与使用临时会话时的边界如下：
+<details>
+<summary>展开查看消费端 Gemini Apps 隐私中心与 Antigravity 服务条款原文及译文</summary>
 
 > Your future chats won’t be used to train generative AI models, unless you provide feedback. Future chats will be reviewed and used to improve Google services in other ways, and to protect Google, its users, and the public. Chats reviewed by service providers are separated from your account and kept for up to 3 years.
 
@@ -259,8 +290,6 @@ Hermes 官方指南顶部表格也同样注明，通过 Ultra 订阅登录发送
 
 译文：无痕临时对话以及在你关闭 History 设置后的对话，仍会随你的账号保留大约两个月，用于使用最近 24 小时对话作上下文给你回复，以及保护 Google、用户与公众，例如防止潜在系统故障时仍可回溯保护；临时对话不会被用于训练 Google 的 AI 模型，而在关闭 History 且不提交反馈时，Google 也不会拿你之后的对话去训练生成式 AI 模型。
 
-面向编程场景的 [Google Antigravity Additional Terms of Service](https://antigravity.google/terms/) 第 5 条与第 6 条原文如下：
-
 > **We use Interactions to evaluate, develop, and improve Google and Alphabet research, products, services and machine learning technologies.** Interactions are collected and used in accordance with this Agreement and the Privacy Policy. Google employees and contractors may access, view, review and use Interactions. Please don’t submit confidential information or any data you wouldn’t want a reviewer to see or Google to use to improve our products, services and machine-learning technologies. If you don’t want your Interactions used in this way, navigate to settings to change your preference on how such data is used. Even when your Telemetry is toggled off, Google still uses your data to provide the service, process any feedback and help keep Antigravity safe.
 
 译文：我们会使用你的交互数据来评估、开发并改进 Google 与 Alphabet 的研究、产品、服务及机器学习技术，且 Google 员工与承包商可能会查看、审阅并使用这些交互数据，切勿提交机密信息或不希望审阅人员看到的数据。如果你不希望交互数据被以这种方式使用，可以前往设置修改对应的数据使用偏好；即使关闭遥测 Telemetry，Google 仍会使用你的数据以提供服务、处理反馈并保障 Antigravity 安全。
@@ -269,20 +298,22 @@ Hermes 官方指南顶部表格也同样注明，通过 Ultra 订阅登录发送
 
 译文：不得滥用、损害、干扰或破坏本服务，包括但不限于：不得在官方 Antigravity 运行时之外的第三方软件、工具或服务中直接使用 Antigravity 服务提供的权限或 OAuth 令牌等凭据；不得修改或绕过 Antigravity 运行时，也不得将其改造为面向外部 Agent 循环或推理后端的原始模型代理；不得跨多用户共享、拼池或转售个人权限。
 
-| 对比维度 | 官方 Paid Tier API Key | 官方 Connect with Gemini | 消费端官方途径 `Gemini Apps` 与 `Antigravity` | 消费端非官方网关接入 |
+</details>
+
+| 对比维度 | 官方 Paid Tier API Key | 官方 30 天 Ultra 试点 `peruserquota` | 消费端官方途径 `Gemini Apps` 与 `Antigravity` | 消费端非官方网关接入 |
 | :--- | :--- | :--- | :--- | :--- |
-| 订阅门槛 | GCP 绑有效结算账号 | 仅限个人 `Google AI Ultra` | Free 到 Ultra 个人及合规商业账号 | Free 到 Ultra |
+| 订阅门槛与周期 | GCP 绑有效结算账号 | 仅个人 Ultra 独立订户与付费家庭主号，试点至 2027-01-09 | Free 到 Ultra 个人及合规商业账号 | Free 到 Ultra |
 | 是否默认训练模型 | 否，走 GCP Paid 条款 | 是，强制 `Unpaid Services` 且无关闭开关 | 默认开启，但设置里可关闭训练或用临时会话 | 本网关 Robin 模式默认开启 `temporaryChat`，按消费端规则对应无痕不入训练集 |
-| 关训练后的留存与审阅 | 按 GCP 付费与可选 ZDR 策略 | 无法关闭，官方警告勿传敏感信息 | 仍留存约 2 个月，人工审阅片段剥离留存最长 3 年 | 依消费端规则仍保留约 2 个月及安全抽审，另加非官方协议风险 |
-| 配额可观测与周期 | 控制台与响应头可查 | 无余量查询，7 天重登加本机绑定 | 官方周期动态限额 | 可统计分档百分比，但接口易变 |
-| 合规与可用状态 | 开放支持第三方开发者 | 自助白名单未开，`403 access_denied` 测试受限 | 仅限官方客户端使用 | 存在限流、协议失效及违规停权风险 |
+| 关训练后的留存与审阅 | 按 GCP 付费与可选 ZDR 策略 | 无法关闭，官方明文警告勿传机密代码 | 仍留存约 2 个月，人工审阅片段剥离留存最长 3 年 | 依消费端规则仍保留约 2 个月及安全抽审，另加非官方协议风险 |
+| 配额可观测与独立性 | 控制台与响应头可查 | 额外独立月池不占 Antigravity 或网页端，余量表即将上线，7 天重登加本机绑定 | 官方周期动态限额 | 可统计分档百分比，但接口易变 |
+| 合规与可用状态 | 开放支持第三方开发者 | 已向 7 款合作编码工具开闸，未开大众自助白名单且严禁非名单代理 | 仅限官方客户端使用 | 存在限流、协议失效及违规停权风险 |
 
-具体到我们自己的 `cortico-provider-gemini-gateway`，代码在 `robin` 预设与默认参数里都打开了 `temporaryChat: true`，会在消费端请求载荷里写入 `field 31 = 1` 无痕标记，只有切到官方 API Key 模式才会置为 `false`。按照 Google 官方现行消费端规则，带无痕临时标记的对话不写入历史列表，也不用于训练生成式 AI 模型；因此在“避免默认拿去喂训练集”这一点上，这套默认开启无痕的消费端网关确实比强制锁定 `Unpaid Services` 的 `Connect with Gemini` 更保守。
+具体到我们自己的 `cortico-provider-gemini-gateway`，代码在 `robin` 预设与默认参数里都打开了 `temporaryChat: true`，会在消费端请求载荷里写入 `field 31 = 1` 无痕标记，只有切到官方 API Key 模式才会置为 `false`。按照 Google 官方现行消费端规则，带无痕临时标记的对话不写入历史列表，也不用于训练生成式 AI 模型；因此在“避免默认拿去喂训练集”这一点上，这套默认开启无痕的消费端网关确实比强制锁定 `Unpaid Services` 的官方 30 天试点更保守。
 
-但这里依然要把两道事实边界讲实：第一，不入训练集不等于零留存或无人抽审，按照 Google 官方隐私说明，无痕对话仍会在账号下保留大约两个月用于响应与安全防护，经安全机制抽中的片段脱离账号后最长仍可留存 3 年；第二，网关走的是非官方消费端协议，服务端如何对待第三方发出的无痕位缺少正式 API 合同担保，也不像绑定结算账号的 Paid Tier API Key 那样受 GCP 商业条款或 ZDR 约束。所以把这套默认无痕网关用于日常使用并不在默认训练池里，但碰到密钥、核心商业代码或强保密场景，仍然应该切回带结算账号的 Paid Tier API Key；至于代码层后续只需先为 DPoP 与 `createPerUserQuota` 预留接口，等官方白名单开放再做可选扩展即可。
+但这里依然要把两道事实边界讲实：第一，不入训练集不等于零留存或无人抽审，按照 Google 官方隐私说明，无痕对话仍会在账号下保留大约两个月用于响应与安全防护，经安全机制抽中的片段脱离账号后最长仍可留存 3 年；第二，网关走的是非官方消费端协议，服务端如何对待第三方发出的无痕位缺少正式 API 合同担保，也不像绑定结算账号的 Paid Tier API Key 那样受 GCP 商业条款或 ZDR 约束。所以把这套默认无痕网关用于日常使用并不在默认训练池里，但碰到密钥、核心商业代码或强保密场景，仍然应该切回带结算账号的 Paid Tier API Key；至于代码层后续只需先为 DPoP 与 `createPerUserQuota` 预留接口，等官方真的在 1 月 9 日试点结束后向普通开发者放开申请再做可选扩展即可。
 
-:::important[第六节重点结论：官方订阅通道现阶段既卡白名单，也无法免除数据审阅]
-`Connect with Gemini` 属于正统 `Interactions API`，但当前自助白名单未向一般开发者开放且先导应用卡在 Testing `403`，同时死卡 Ultra、不给余量查询并将流量强制划进没有关闭开关的 `Unpaid Services`。相比之下，我们的网关在消费端默认开启 `temporaryChat: true` 按官方无痕规则可避开模型训练，但依然存在约两月基础留存以及非官方接入风险，关键隐私工作流仍应使用绑定结算账号的付费 API。
+:::important[第六节重点结论：30 天试点已向 7 款工具放行，但未开一般开发者且仍套免费隐私条款]
+Google 刚刚官宣并放开了面向 Amp、fx、Hermes Agent、omp、OpenClaw、OpenCode 和 Pi 的 30 天 Ultra 订阅试点，且单独配额不占用 Antigravity 与网页端；但非名单工具与代理仍属明文禁区，家庭组共享成员、Pro 订户与企业账号均被排除，余量表尚待上线，数据也依然强制适用不可关闭训练的 `Unpaid Services`。相比之下，我们的网关在消费端默认开启 `temporaryChat: true` 按官方无痕规则可避开模型训练，但仍有约两月基础留存以及非官方接入风险，关键隐私工作流仍应使用绑定结算账号的付费 API。
 :::
 
 ## 七、写到最后
