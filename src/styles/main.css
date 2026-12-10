@@ -8,10 +8,16 @@
         @apply rounded-[var(--radius-medium)] bg-[var(--surface-subtle)] border border-[var(--surface-border)] transition-colors duration-200;
     }
     .ui-subcard-interactive {
-        @apply rounded-[var(--radius-medium)] bg-[var(--surface-subtle)] border border-[var(--surface-border)] hover:bg-[var(--surface-subtle-hover)] hover:border-[var(--primary)] active:scale-[0.99] transition-all duration-200;
+        @apply rounded-[var(--radius-medium)] bg-[var(--surface-subtle)] border border-[var(--surface-border)] hover:bg-[var(--surface-subtle-hover)] hover:border-[var(--primary)] transition-all duration-200;
     }
     .ui-slot-box {
         @apply rounded-[var(--radius-medium)] border border-dashed border-[var(--surface-dashed-border)] bg-[var(--surface-subtle)] transition;
+    }
+    h1, h2, h3 {
+        text-wrap: balance;
+    }
+    p {
+        text-wrap: pretty;
     }
     h1, h2, h3, h4, h5, h6, p, a, span, li, ul, ol, blockquote, code, pre, table, th, td, strong {
         @apply transition;
@@ -156,6 +162,67 @@
     color: var(--codeblock-bg);
     * {
         color: var(--codeblock-bg);
+    }
+  }
+}
+
+/* Unnori Expressive M3 Physics Springs & Zero-JS Reading Progress */
+@supports (animation-timing-function: linear(0, 1)) {
+  :root {
+    --spring-spatial: linear(
+      0, 0.04 3%, 0.18 8%, 0.52 17%, 0.85 28%, 1.01 38%,
+      1.055 46%, 1.042 56%, 1.014 68%, 0.997 80%, 1
+    );
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ui-subcard-interactive,
+  .btn-plain,
+  .btn-regular,
+  .btn-card {
+    transition:
+      background-color 160ms var(--ease-effects),
+      color 160ms var(--ease-effects),
+      border-color 160ms var(--ease-effects),
+      border-radius 320ms var(--spring-spatial),
+      transform 320ms var(--spring-spatial);
+  }
+  .ui-subcard-interactive:hover {
+    transform: translateY(-1px);
+  }
+  .ui-subcard-interactive:active {
+    transform: scale(0.985);
+  }
+  .btn-regular:active,
+  .btn-plain:active {
+    transform: scale(0.95);
+  }
+}
+
+.reading-progress-bar {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reading-progress-bar {
+      display: block;
+      position: fixed;
+      inset-block-start: 0;
+      inset-inline: 0;
+      height: 2.5px;
+      z-index: 80;
+      background: var(--primary);
+      transform-origin: left center;
+      transform: scaleX(0);
+      pointer-events: none;
+      animation: unnori-read-progress linear both;
+      animation-timeline: scroll(root);
+    }
+    @keyframes unnori-read-progress {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
     }
   }
 }

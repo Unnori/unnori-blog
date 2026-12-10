@@ -24,6 +24,16 @@ html.is-animating .transition-swup-fade {
     animation: 300ms fade-in-up;
     animation-fill-mode: forwards;
 }
+
+@media (prefers-reduced-motion: reduce) {
+    .onload-animation {
+        opacity: 1;
+        animation: none;
+    }
+    html.is-animating .transition-swup-fade {
+        transform: none;
+    }
+}
 #navbar {
     animation-delay: 0ms
 }

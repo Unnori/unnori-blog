@@ -13,6 +13,12 @@ rainbow-dark = linear-gradient(to right, oklch(0.70 0.10 0), oklch(0.70 0.10 30)
   --radius-medium 0.75rem
   --radius-small 0.5rem
   --content-delay 150ms
+  --ease-effects cubic-bezier(0.2, 0, 0, 1)
+  --spring-spatial cubic-bezier(0.2, 0, 0, 1)
+  color-scheme light
+
+:root.dark
+  color-scheme dark
 
 /* An util to define variables that vary with light and dark mode */
 define(vars)
@@ -25,21 +31,21 @@ define(vars)
         {key}: value[1]
 
 define({
-  --primary: oklch(0.70 0.14 var(--hue)) oklch(0.75 0.14 var(--hue))
-  --page-bg: oklch(0.95 0.01 var(--hue)) oklch(0.16 0.014 var(--hue))
-  --card-bg: white oklch(0.23 0.015 var(--hue))
+  --primary: oklch(0.58 0.155 var(--hue)) oklch(0.79 0.125 var(--hue))
+  --page-bg: oklch(0.968 0.004 var(--hue)) oklch(0.148 0.005 var(--hue))
+  --card-bg: white oklch(0.195 0.007 var(--hue))
 
-  --btn-content: oklch(0.55 0.12 var(--hue)) oklch(0.75 0.1 var(--hue))
+  --btn-content: oklch(0.50 0.13 var(--hue)) oklch(0.84 0.10 var(--hue))
 
-  --btn-regular-bg: oklch(0.95 0.025 var(--hue)) oklch(0.33 0.035 var(--hue))
-  --btn-regular-bg-hover: oklch(0.9 0.05 var(--hue)) oklch(0.38 0.04 var(--hue))
-  --btn-regular-bg-active: oklch(0.85 0.08 var(--hue)) oklch(0.43 0.045 var(--hue))
+  --btn-regular-bg: oklch(0.948 0.018 var(--hue)) oklch(0.265 0.022 var(--hue))
+  --btn-regular-bg-hover: oklch(0.905 0.036 var(--hue)) oklch(0.315 0.032 var(--hue))
+  --btn-regular-bg-active: oklch(0.86 0.055 var(--hue)) oklch(0.365 0.04 var(--hue))
 
-  --btn-plain-bg-hover: oklch(0.95 0.025 var(--hue)) oklch(0.30 0.035 var(--hue))
-  --btn-plain-bg-active: oklch(0.98 0.01 var(--hue)) oklch(0.27 0.025 var(--hue))
+  --btn-plain-bg-hover: oklch(0.945 0.014 var(--hue)) oklch(0.255 0.016 var(--hue))
+  --btn-plain-bg-active: oklch(0.92 0.022 var(--hue)) oklch(0.295 0.02 var(--hue))
 
-  --btn-card-bg-hover: oklch(0.98 0.005 var(--hue)) oklch(0.3 0.03 var(--hue))
-  --btn-card-bg-active: oklch(0.9 0.03 var(--hue)) oklch(0.35 0.035 var(--hue))
+  --btn-card-bg-hover: oklch(0.985 0.004 var(--hue)) oklch(0.235 0.012 var(--hue))
+  --btn-card-bg-active: oklch(0.955 0.014 var(--hue)) oklch(0.275 0.018 var(--hue))
 
   --enter-btn-bg: var(--btn-regular-bg)
   --enter-btn-bg-hover: var(--btn-regular-bg-hover)
@@ -98,11 +104,11 @@ define({
   --toc-width: calc((100vw - var(--page-width)) / 2 - 1rem)
   --toc-item-active: oklch(0.70 0.13 var(--hue)) oklch(0.35 0.07 var(--hue))
 
-  /* Unnori Stationery Modular Tokens (auto-derived from --hue + light/dark) */
-  --surface-border: oklch(0.905 0.012 var(--hue)) oklch(0.31 0.018 var(--hue))
-  --surface-subtle: oklch(0.978 0.008 var(--hue)) oklch(0.195 0.014 var(--hue))
-  --surface-subtle-hover: oklch(0.958 0.018 var(--hue)) oklch(0.255 0.024 var(--hue))
-  --surface-dashed-border: oklch(0.84 0.02 var(--hue)) oklch(0.37 0.025 var(--hue))
+  /* Unnori Stationery Modular Tokens (V3 neutral paper/charcoal + dynamic --hue) */
+  --surface-border: oklch(0.902 0.006 var(--hue)) oklch(0.285 0.009 var(--hue))
+  --surface-subtle: oklch(0.962 0.005 var(--hue)) oklch(0.228 0.008 var(--hue))
+  --surface-subtle-hover: oklch(0.942 0.012 var(--hue)) oklch(0.268 0.014 var(--hue))
+  --surface-dashed-border: oklch(0.845 0.010 var(--hue)) oklch(0.355 0.013 var(--hue))
 
   --avatar-mat-start: oklch(0.955 0.03 var(--hue)) oklch(0.275 0.032 var(--hue))
   --avatar-mat-end: oklch(0.955 0.028 350) oklch(0.245 0.026 340)

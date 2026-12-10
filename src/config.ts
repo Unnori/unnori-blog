@@ -11,10 +11,10 @@ import { LinkPreset } from "./types/config";
 
 export const siteConfig: SiteConfig = {
 	title: "云纪的小窝",
-	subtitle: "民科的折腾实录、踩坑笔记，偶尔记点日常",
+	subtitle: "折腾实录、踩坑笔记，偶尔记点日常",
 	lang: "zh_CN",
 	themeColor: {
-		hue: 265, // 柔和薰衣草蓝紫，呼应 Unnori 套件色系；访客仍可自由切换主题色
+		hue: 352, // 云纪樱花玫瑰粉，与全站 V3 炭墨/素纸手账体系统一；访客仍可自由切换主题色
 		fixed: false,
 	},
 	banner: {
@@ -59,7 +59,7 @@ export const navBarConfig: NavBarConfig = {
 export const profileConfig: ProfileConfig = {
 	avatar: "assets/images/avatar.webp",
 	name: "云纪 (Unnori)",
-	bio: "语法抓瞎的民科折腾党，平时写点 Cortico 扩展和桌宠小工具",
+	bio: "写点 Cortico 桌宠扩展和顺手的自用小工具，能跑稳的都开源分享",
 	links: [
 		{
 			name: "GitHub",
