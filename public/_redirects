@@ -1,0 +1,5 @@
+# 兼容首次发布时误用的 slug：from-fat-fish-to-yunhui -> from-fat-fish-to-yuni
+/posts/from-fat-fish-to-yunhui/ /posts/from-fat-fish-to-yuni/ 301
+/posts/from-fat-fish-to-yunhui /posts/from-fat-fish-to-yuni/ 301
+/posts/from-fat-fish-to-yunhui.md/ /posts/from-fat-fish-to-yuni.md/ 301
+/posts/from-fat-fish-to-yunhui.md /posts/from-fat-fish-to-yuni.md 301
